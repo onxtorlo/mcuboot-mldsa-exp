@@ -1,0 +1,24 @@
+{
+ "date": "2026-12-08",
+ "what": "ChkUp over the full update chain (MCUmgr SMP update agent + MCUboot), every default-off security option on",
+ "board": "STM32F429I-DISC1 (ST-Link via usbipd, /dev/ttyACM0)",
+ "zephyr": "dccb0959 release: Zephyr 4.4.2 + patches/zephyr_img_mgmt_blinfo.diff",
+ "mcuboot": {
+  "base": "e0e92c72 (branch mldsa)",
+  "branch": "chkup-fullchain",
+  "diff": "mcuboot_fork_chkup-fullchain.diff",
+  "diff_sha1": "1609d9cfe1f7d200ca80d5540e18ce57f72b2d25",
+  "state_at_run": "uncommitted (diff in mcuboot_fork_chkup-fullchain.diff)",
+  "committed_as": "79d3e2e8 ML-KEM, 60f880f3 NV counter/UUID/FIH RNG, e4f9a265 fixes (branch chkup-fullchain, tree identical to the run)"
+ },
+ "mlkem_native": "88b71c279eb2823dea3dcdd0e955226243a3458c",
+ "chkup_reference": "WUSTL-CSPL/ChkUp 973a9ec (read only)",
+ "exp_commit": "446a731 + uncommitted (apps/fota, scripts/chkup_chain*, boot_conf/secure_*)",
+ "gcc": "arm-zephyr-eabi-gcc (Zephyr SDK 1.0.1) 14.3.0",
+ "python": "smpclient 7.4.0, angr 10.0.8, cryptography 50",
+ "commands": [
+  "scripts/chkup_chain_all.sh mcuboot-mldsa-exp/results/2026-12-08_chkup_fullchain",
+  "rerun: scripts/chkup_chain.sh mldsa65 <out>/mldsa65 --board --negative full stock (validator fixes)",
+  "rerun: scripts/chkup_chain.sh rsa2048 <out>/rsa2048 --board --negative full (MCUboot RSA-OAEP fixes) + chkup_chain_binrecog.sh rsa2048"
+ ]
+}

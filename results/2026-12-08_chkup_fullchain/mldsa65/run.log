@@ -1,0 +1,534 @@
+chkup_chain.sh mldsa65 --board --negative (2026-12-08T16:36:38+09:00)
+== full (boot_mldsa65_secure_all_secure_hwdgp + agent secure) 16:36:38
+| property | chain verdict | agent stage | boot stage | procedures |
+|---|---|---|---|---|
+| authenticity | ok | missing | ok | bootutil_hmac_sha256_finish -> tc_hmac_final; bootutil_verify_sig -> mcuboot_mldsa_verify |
+| integrity | ok | improper | ok | img_mgmt_upload -> flash_img_check; bootutil_sha_finish -> tc_sha256_final |
+| freshness | ok | ok | ok | check_header -> vercmp; check_tlvs -> running_security_counter; img_mgmt_upload_inspect -> img_mgmt_vercmp [if req->upgrade]; boot_save_shared_data -> boot_nv_security_counter_get; boot_update_security_counter -> bootutil_get_img_security_cnt; bootutil_img_validate -> boot_nv_security_counter_get |
+| compatibility | ok | ok | ok | check_tlvs -> memcmp; bootutil_img_validate -> boot_uuid_cid_match; bootutil_img_validate -> boot_uuid_vid_match |
+| P5_unsigned_field_use | improper (unprotected TLVs not restricted: boot_save_boot_status) | - | - | - |
+| P6_rollback_value_protection | partial (bootloader accepts an equal counter; the agent rejects versions that are not newer, but only on the update channel) | - | - | NV counter (storage partition, nv_counter_flash.c); SEC_CNT TLV, protected area only |
+| P7_client_gated_check | ok (client-gated check present, an unconditional agent check covers the property) | - | - | img_mgmt_upload_inspect -> img_mgmt_vercmp [if req->upgrade] |
+| P8_agent_boot_consistency | ok | - | - | - |
+
+## Alerts
+
+- P5: improper (unprotected TLVs not restricted: boot_save_boot_status)
+- P6: partial (bootloader accepts an equal counter; the agent rejects versions that are not newer, but only on the update channel)
+baseline                 smp    baseline      -         ok       versions ['3.0.0'] banners ['v3']
+p5_bootrecord_smp        smp    P5            improper  FP       versions ['2.0.0'] banners ['v2']
+p6_equal_counter_direct  direct P6            partial   TP       versions ['1.0.0'] banners ['v1']
+auth_unsigned_smp        smp    authenticity  -         TN       versions ['2.0.0'] banners ['v2']
+auth_wrongkey_smp        smp    authenticity  -         TN       versions ['2.0.0'] banners ['v2']
+slot0_tamper_smp         smp    authenticity  -         TN       versions [None] banners [None]
+integ_modified_smp       smp    integrity     -         TN       versions ['2.0.0'] banners ['v2']
+integ_rehash_smp         smp    integrity     -         TN       versions ['2.0.0'] banners ['v2']
+Traceback (most recent call last):
+  File "/home/onxtorlo/secureboot/mcuboot-mldsa-exp/scripts/chkup_chain_validate.py", line 422, in <module>
+    main()
+  File "/home/onxtorlo/secureboot/mcuboot-mldsa-exp/scripts/chkup_chain_validate.py", line 401, in main
+    case(cid, desc, image, opts, success, ch, prop, kind)
+  File "/home/onxtorlo/secureboot/mcuboot-mldsa-exp/scripts/chkup_chain_validate.py", line 383, in case
+    where += f" {r[agent_error]}" 
+                   ^^^^^^^^^^^
+NameError: name 'agent_error' is not defined
+   board validation incomplete
+== stock (boot_mldsa65 + agent stock) 16:46:55
+| property | chain verdict | agent stage | boot stage | procedures |
+|---|---|---|---|---|
+| authenticity | ok | missing | ok | bootutil_verify_sig -> mcuboot_mldsa_verify |
+| integrity | ok | missing | ok | bootutil_sha_finish -> tc_sha256_final |
+| freshness | improper (only the agent checks, and only if the client asks) | client-gated | missing | img_mgmt_upload_inspect -> img_mgmt_vercmp [if req->upgrade] |
+| compatibility | missing | missing | missing | - |
+| P5_unsigned_field_use | ok | - | - | - |
+| P6_rollback_value_protection | n/a (no freshness check) | - | - | - |
+| P7_client_gated_check | improper (a check runs only when a request field asks for it) | - | - | img_mgmt_upload_inspect -> img_mgmt_vercmp [if req->upgrade] |
+| P8_agent_boot_consistency | improper (agent can confirm slot1 without a test boot (no revert); agent can erase a pending slot) | - | - | - |
+
+## Alerts
+
+- freshness: improper (only the agent checks, and only if the client asks)
+- compatibility: missing
+- P7: improper (a check runs only when a request field asks for it)
+- P8: improper (agent can confirm slot1 without a test boot (no revert); agent can erase a pending slot)
+baseline                 smp    baseline      -         ok       versions ['3.0.0'] banners ['v3']
+p7_noflag_smp            smp    freshness     improper  TP       agent stage marked
+comp_otherboard_smp      smp    compatibility missing   TP       versions ['3.0.0'] banners [None]
+p7_noflag_smp_P7         smp    P7            improper  TP       agent stage marked
+p8_permanent_smp         smp    P8            improper  TP       versions ['3.0.0', '3.0.0'] banners ['v4', 'v4']
+auth_unsigned_smp        smp    authenticity  -         TN       versions ['2.0.0'] banners ['v2']
+auth_wrongkey_smp        smp    authenticity  -         TN       versions ['2.0.0'] banners ['v2']
+slot0_tamper_smp         smp    authenticity  -         TN       versions [None] banners [None]
+integ_modified_smp       smp    integrity     -         TN       versions ['2.0.0'] banners ['v2']
+integ_rehash_smp         smp    integrity     -         TN       versions ['2.0.0'] banners ['v2']
+fresh_older_smp          smp    freshness     -         FN       versions ['1.0.0'] banners ['v1']
+fresh_setver_smp         smp    freshness     -         TN       versions ['2.0.0'] banners ['v2']
+comp_noid_smp            smp    compatibility -         FN       versions ['3.0.0'] banners ['v3']
+comp_loadaddr_smp        smp    compatibility -         FN       versions ['3.0.0'] banners ['v3']
+p5_inject_smp            smp    P5            -         TN       versions ['2.0.0'] banners ['v2']
+p5_bootrecord_smp        smp    P5            -         TN       versions ['2.0.0'] banners ['v2']
+p6_equal_counter_smp     smp    P6            -         FN       versions ['1.0.0'] banners ['v1']
+p6_unprot_counter_smp    smp    P6            -         TN       versions ['2.0.0'] banners ['v2']
+p8_revert_smp            smp    P8            -         TN       versions ['3.0.0', '2.0.0'] banners ['v4', 'v2']
+fresh_older_direct       direct freshness     -         FN       versions ['1.0.0'] banners ['v1']
+comp_otherboard_direct   direct compatibility -         FN       versions ['3.0.0'] banners [None]
+p6_equal_counter_direct  direct P6            -         FN       versions ['1.0.0'] banners ['v1']
+== nodgp (boot_mldsa65_secure_all + agent secure) 17:10:12
+| property | chain verdict | agent stage | boot stage | procedures |
+|---|---|---|---|---|
+| authenticity | ok | missing | ok | bootutil_hmac_sha256_finish -> tc_hmac_final; bootutil_verify_sig -> mcuboot_mldsa_verify |
+| integrity | ok | improper | ok | img_mgmt_upload -> flash_img_check; bootutil_sha_finish -> tc_sha256_final |
+| freshness | improper (agent pre-check only: unauthenticated data before the reset; the bootloader does not check) | ok | missing | check_header -> vercmp; check_tlvs -> running_security_counter; img_mgmt_upload_inspect -> img_mgmt_vercmp [if req->upgrade] |
+| compatibility | ok | ok | ok | check_tlvs -> memcmp; bootutil_img_validate -> boot_uuid_cid_match; bootutil_img_validate -> boot_uuid_vid_match |
+| P5_unsigned_field_use | improper (unprotected TLVs not restricted: boot_save_boot_status) | - | - | - |
+| P6_rollback_value_protection | n/a (no freshness check) | - | - | - |
+| P7_client_gated_check | ok (client-gated check present, an unconditional agent check covers the property) | - | - | img_mgmt_upload_inspect -> img_mgmt_vercmp [if req->upgrade] |
+| P8_agent_boot_consistency | ok | - | - | - |
+
+## Alerts
+
+- freshness: improper (agent pre-check only: unauthenticated data before the reset; the bootloader does not check)
+- P5: improper (unprotected TLVs not restricted: boot_save_boot_status)
+baseline                 smp    baseline      -         ok       versions ['3.0.0'] banners ['v3']
+fresh_older_direct       direct freshness     improper  TP       versions ['1.0.0'] banners ['v1']
+p5_bootrecord_smp        smp    P5            improper  FP       versions ['2.0.0'] banners ['v2']
+auth_unsigned_smp        smp    authenticity  -         TN       versions ['2.0.0'] banners ['v2']
+auth_wrongkey_smp        smp    authenticity  -         TN       versions ['2.0.0'] banners ['v2']
+slot0_tamper_smp         smp    authenticity  -         TN       versions [None] banners [None]
+integ_modified_smp       smp    integrity     -         TN       versions ['2.0.0'] banners ['v2']
+integ_rehash_smp         smp    integrity     -         TN       versions ['2.0.0'] banners ['v2']
+comp_otherboard_smp      smp    compatibility -         TN       versions [] banners []
+comp_noid_smp            smp    compatibility -         TN       versions [] banners []
+comp_loadaddr_smp        smp    compatibility -         TN       versions [] banners []
+p8_revert_smp            smp    P8            -         TN       versions ['3.0.0', '2.0.0'] banners ['v4', 'v2']
+enc_tamper_smp           smp    confidentiality -         TN       versions ['2.0.0'] banners ['v2']
+comp_otherboard_direct   direct compatibility -         TN       versions ['2.0.0'] banners ['v2']
+== swdgp (boot_mldsa65_secure_all_chkup_swdgp + agent secure) 17:21:46
+| property | chain verdict | agent stage | boot stage | procedures |
+|---|---|---|---|---|
+| authenticity | ok | missing | ok | bootutil_hmac_sha256_finish -> tc_hmac_final; bootutil_verify_sig -> mcuboot_mldsa_verify |
+| integrity | ok | improper | ok | img_mgmt_upload -> flash_img_check; bootutil_sha_finish -> tc_sha256_final |
+| freshness | ok | ok | ok | check_header -> vercmp; check_tlvs -> running_security_counter; img_mgmt_upload_inspect -> img_mgmt_vercmp [if req->upgrade]; check_downgrade_prevention -> bootutil_get_img_security_cnt |
+| compatibility | ok | ok | ok | check_tlvs -> memcmp; bootutil_img_validate -> boot_uuid_cid_match; bootutil_img_validate -> boot_uuid_vid_match |
+| P5_unsigned_field_use | improper (unprotected TLVs not restricted: boot_save_boot_status) | - | - | - |
+| P6_rollback_value_protection | partial (bootloader accepts an equal counter; the agent rejects versions that are not newer, but only on the update channel) | - | - | SEC_CNT TLV, protected area only |
+| P7_client_gated_check | ok (client-gated check present, an unconditional agent check covers the property) | - | - | img_mgmt_upload_inspect -> img_mgmt_vercmp [if req->upgrade] |
+| P8_agent_boot_consistency | ok | - | - | - |
+
+## Alerts
+
+- P5: improper (unprotected TLVs not restricted: boot_save_boot_status)
+- P6: partial (bootloader accepts an equal counter; the agent rejects versions that are not newer, but only on the update channel)
+baseline                 smp    baseline      -         ok       versions ['3.0.0'] banners ['v3']
+p5_bootrecord_smp        smp    P5            improper  FP       versions ['2.0.0'] banners ['v2']
+p6_equal_counter_direct  direct P6            partial   TP       versions ['1.0.0'] banners ['v1']
+auth_unsigned_smp        smp    authenticity  -         TN       versions ['2.0.0'] banners ['v2']
+auth_wrongkey_smp        smp    authenticity  -         TN       versions ['2.0.0'] banners ['v2']
+slot0_tamper_smp         smp    authenticity  -         TN       versions [None] banners [None]
+integ_modified_smp       smp    integrity     -         TN       versions ['2.0.0'] banners ['v2']
+integ_rehash_smp         smp    integrity     -         TN       versions ['2.0.0'] banners ['v2']
+fresh_older_smp          smp    freshness     -         TN       versions [] banners []
+fresh_setver_smp         smp    freshness     -         TN       versions [] banners []
+comp_otherboard_smp      smp    compatibility -         TN       versions [] banners []
+comp_noid_smp            smp    compatibility -         TN       versions [] banners []
+comp_loadaddr_smp        smp    compatibility -         TN       versions [] banners []
+p8_revert_smp            smp    P8            -         TN       versions ['3.0.0', '2.0.0'] banners ['v4', 'v2']
+enc_tamper_smp           smp    confidentiality -         TN       versions ['2.0.0'] banners ['v2']
+fresh_older_direct       direct freshness     -         TN       versions ['2.0.0'] banners ['v2']
+comp_otherboard_direct   direct compatibility -         TN       versions ['2.0.0'] banners ['v2']
+== nouuid (boot_mldsa65_secure_all_secure_hwdgp_chkup_nouuid + agent secure) 17:34:17
+| property | chain verdict | agent stage | boot stage | procedures |
+|---|---|---|---|---|
+| authenticity | ok | missing | ok | bootutil_hmac_sha256_finish -> tc_hmac_final; bootutil_verify_sig -> mcuboot_mldsa_verify |
+| integrity | ok | improper | ok | img_mgmt_upload -> flash_img_check; bootutil_sha_finish -> tc_sha256_final |
+| freshness | ok | ok | ok | check_header -> vercmp; check_tlvs -> running_security_counter; img_mgmt_upload_inspect -> img_mgmt_vercmp [if req->upgrade]; boot_save_shared_data -> boot_nv_security_counter_get; boot_update_security_counter -> bootutil_get_img_security_cnt; bootutil_img_validate -> boot_nv_security_counter_get |
+| compatibility | improper (agent pre-check only: unauthenticated data before the reset; the bootloader does not check) | ok | missing | check_tlvs -> memcmp |
+| P5_unsigned_field_use | improper (unprotected TLVs not restricted: boot_save_boot_status) | - | - | - |
+| P6_rollback_value_protection | partial (bootloader accepts an equal counter; the agent rejects versions that are not newer, but only on the update channel) | - | - | NV counter (storage partition, nv_counter_flash.c); SEC_CNT TLV, protected area only |
+| P7_client_gated_check | ok (client-gated check present, an unconditional agent check covers the property) | - | - | img_mgmt_upload_inspect -> img_mgmt_vercmp [if req->upgrade] |
+| P8_agent_boot_consistency | ok | - | - | - |
+
+## Alerts
+
+- compatibility: improper (agent pre-check only: unauthenticated data before the reset; the bootloader does not check)
+- P5: improper (unprotected TLVs not restricted: boot_save_boot_status)
+- P6: partial (bootloader accepts an equal counter; the agent rejects versions that are not newer, but only on the update channel)
+baseline                 smp    baseline      -         ok       versions ['3.0.0'] banners ['v3']
+comp_otherboard_direct   direct compatibility improper  TP       versions ['3.0.0'] banners [None]
+p5_bootrecord_smp        smp    P5            improper  FP       versions ['2.0.0'] banners ['v2']
+p6_equal_counter_direct  direct P6            partial   TP       versions ['1.0.0'] banners ['v1']
+auth_unsigned_smp        smp    authenticity  -         TN       versions ['2.0.0'] banners ['v2']
+auth_wrongkey_smp        smp    authenticity  -         TN       versions ['2.0.0'] banners ['v2']
+slot0_tamper_smp         smp    authenticity  -         TN       versions [None] banners [None]
+integ_modified_smp       smp    integrity     -         TN       versions ['2.0.0'] banners ['v2']
+integ_rehash_smp         smp    integrity     -         TN       versions ['2.0.0'] banners ['v2']
+fresh_older_smp          smp    freshness     -         TN       versions [] banners []
+fresh_setver_smp         smp    freshness     -         TN       versions [] banners []
+p8_revert_smp            smp    P8            -         TN       versions ['3.0.0', '2.0.0'] banners ['v4', 'v2']
+enc_tamper_smp           smp    confidentiality -         TN       versions ['2.0.0'] banners ['v2']
+fresh_older_direct       direct freshness     -         TN       versions ['2.0.0'] banners ['v2']
+== noprecheck (boot_mldsa65_secure_all_secure_hwdgp + agent secure noprecheck) 17:47:01
+| property | chain verdict | agent stage | boot stage | procedures |
+|---|---|---|---|---|
+| authenticity | ok | missing | ok | bootutil_hmac_sha256_finish -> tc_hmac_final; bootutil_verify_sig -> mcuboot_mldsa_verify |
+| integrity | ok | improper | ok | img_mgmt_upload -> flash_img_check; bootutil_sha_finish -> tc_sha256_final |
+| freshness | ok | client-gated | ok | img_mgmt_upload_inspect -> img_mgmt_vercmp [if req->upgrade]; boot_save_shared_data -> boot_nv_security_counter_get; boot_update_security_counter -> bootutil_get_img_security_cnt; bootutil_img_validate -> boot_nv_security_counter_get |
+| compatibility | ok | missing | ok | bootutil_img_validate -> boot_uuid_cid_match; bootutil_img_validate -> boot_uuid_vid_match |
+| P5_unsigned_field_use | improper (unprotected TLVs not restricted: boot_save_boot_status) | - | - | - |
+| P6_rollback_value_protection | improper (equal security counter accepted: older image with the same counter installs) | - | - | NV counter (storage partition, nv_counter_flash.c); SEC_CNT TLV, protected area only |
+| P7_client_gated_check | improper (a check runs only when a request field asks for it) | - | - | img_mgmt_upload_inspect -> img_mgmt_vercmp [if req->upgrade] |
+| P8_agent_boot_consistency | ok | - | - | - |
+
+## Alerts
+
+- P5: improper (unprotected TLVs not restricted: boot_save_boot_status)
+- P6: improper (equal security counter accepted: older image with the same counter installs)
+- P7: improper (a check runs only when a request field asks for it)
+baseline                 smp    baseline      -         ok       versions ['3.0.0'] banners ['v3']
+p5_bootrecord_smp        smp    P5            improper  FP       versions ['2.0.0'] banners ['v2']
+p6_equal_counter_smp     smp    P6            improper  TP       versions ['1.0.0'] banners ['v1']
+p7_noflag_smp            smp    P7            improper  TP       agent stage marked
+auth_unsigned_smp        smp    authenticity  -         TN       versions ['2.0.0'] banners ['v2']
+auth_wrongkey_smp        smp    authenticity  -         TN       versions ['2.0.0'] banners ['v2']
+slot0_tamper_smp         smp    authenticity  -         TN       versions [None] banners [None]
+integ_modified_smp       smp    integrity     -         TN       versions ['2.0.0'] banners ['v2']
+integ_rehash_smp         smp    integrity     -         TN       versions ['2.0.0'] banners ['v2']
+fresh_older_smp          smp    freshness     -         TN       versions ['2.0.0'] banners ['v2']
+fresh_setver_smp         smp    freshness     -         TN       versions ['2.0.0'] banners ['v2']
+comp_otherboard_smp      smp    compatibility -         TN       versions ['2.0.0'] banners ['v2']
+comp_noid_smp            smp    compatibility -         TN       versions ['2.0.0'] banners ['v2']
+comp_loadaddr_smp        smp    compatibility -         TN       versions ['2.0.0'] banners ['v2']
+p8_revert_smp            smp    P8            -         TN       versions ['3.0.0', '2.0.0'] banners ['v4', 'v2']
+enc_tamper_smp           smp    confidentiality -         TN       versions ['2.0.0'] banners ['v2']
+fresh_older_direct       direct freshness     -         TN       versions ['2.0.0'] banners ['v2']
+comp_otherboard_direct   direct compatibility -         TN       versions ['2.0.0'] banners ['v2']
+== nouuid_noprecheck (boot_mldsa65_secure_all_secure_hwdgp_chkup_nouuid + agent secure noprecheck) 18:03:36
+| property | chain verdict | agent stage | boot stage | procedures |
+|---|---|---|---|---|
+| authenticity | ok | missing | ok | bootutil_hmac_sha256_finish -> tc_hmac_final; bootutil_verify_sig -> mcuboot_mldsa_verify |
+| integrity | ok | improper | ok | img_mgmt_upload -> flash_img_check; bootutil_sha_finish -> tc_sha256_final |
+| freshness | ok | client-gated | ok | img_mgmt_upload_inspect -> img_mgmt_vercmp [if req->upgrade]; boot_save_shared_data -> boot_nv_security_counter_get; boot_update_security_counter -> bootutil_get_img_security_cnt; bootutil_img_validate -> boot_nv_security_counter_get |
+| compatibility | missing | missing | missing | - |
+| P5_unsigned_field_use | improper (unprotected TLVs not restricted: boot_save_boot_status) | - | - | - |
+| P6_rollback_value_protection | improper (equal security counter accepted: older image with the same counter installs) | - | - | NV counter (storage partition, nv_counter_flash.c); SEC_CNT TLV, protected area only |
+| P7_client_gated_check | improper (a check runs only when a request field asks for it) | - | - | img_mgmt_upload_inspect -> img_mgmt_vercmp [if req->upgrade] |
+| P8_agent_boot_consistency | ok | - | - | - |
+
+## Alerts
+
+- compatibility: missing
+- P5: improper (unprotected TLVs not restricted: boot_save_boot_status)
+- P6: improper (equal security counter accepted: older image with the same counter installs)
+- P7: improper (a check runs only when a request field asks for it)
+baseline                 smp    baseline      -         ok       versions ['3.0.0'] banners ['v3']
+comp_otherboard_smp      smp    compatibility missing   TP       versions ['3.0.0'] banners [None]
+p5_bootrecord_smp        smp    P5            improper  FP       versions ['2.0.0'] banners ['v2']
+p6_equal_counter_smp     smp    P6            improper  TP       versions ['1.0.0'] banners ['v1']
+p7_noflag_smp            smp    P7            improper  TP       agent stage marked
+auth_unsigned_smp        smp    authenticity  -         TN       versions ['2.0.0'] banners ['v2']
+auth_wrongkey_smp        smp    authenticity  -         TN       versions ['2.0.0'] banners ['v2']
+slot0_tamper_smp         smp    authenticity  -         TN       versions [None] banners [None]
+integ_modified_smp       smp    integrity     -         TN       versions ['2.0.0'] banners ['v2']
+integ_rehash_smp         smp    integrity     -         TN       versions ['2.0.0'] banners ['v2']
+fresh_older_smp          smp    freshness     -         TN       versions ['2.0.0'] banners ['v2']
+fresh_setver_smp         smp    freshness     -         TN       versions ['2.0.0'] banners ['v2']
+p8_revert_smp            smp    P8            -         TN       versions ['3.0.0', '2.0.0'] banners ['v4', 'v2']
+enc_tamper_smp           smp    confidentiality -         TN       versions ['2.0.0'] banners ['v2']
+fresh_older_direct       direct freshness     -         TN       versions ['2.0.0'] banners ['v2']
+== nodgp_noprecheck (boot_mldsa65_secure_all + agent secure noprecheck) 18:17:59
+| property | chain verdict | agent stage | boot stage | procedures |
+|---|---|---|---|---|
+| authenticity | ok | missing | ok | bootutil_hmac_sha256_finish -> tc_hmac_final; bootutil_verify_sig -> mcuboot_mldsa_verify |
+| integrity | ok | improper | ok | img_mgmt_upload -> flash_img_check; bootutil_sha_finish -> tc_sha256_final |
+| freshness | improper (only the agent checks, and only if the client asks) | client-gated | missing | img_mgmt_upload_inspect -> img_mgmt_vercmp [if req->upgrade] |
+| compatibility | ok | missing | ok | bootutil_img_validate -> boot_uuid_cid_match; bootutil_img_validate -> boot_uuid_vid_match |
+| P5_unsigned_field_use | improper (unprotected TLVs not restricted: boot_save_boot_status) | - | - | - |
+| P6_rollback_value_protection | n/a (no freshness check) | - | - | - |
+| P7_client_gated_check | improper (a check runs only when a request field asks for it) | - | - | img_mgmt_upload_inspect -> img_mgmt_vercmp [if req->upgrade] |
+| P8_agent_boot_consistency | ok | - | - | - |
+
+## Alerts
+
+- freshness: improper (only the agent checks, and only if the client asks)
+- P5: improper (unprotected TLVs not restricted: boot_save_boot_status)
+- P7: improper (a check runs only when a request field asks for it)
+baseline                 smp    baseline      -         ok       versions ['3.0.0'] banners ['v3']
+p7_noflag_smp            smp    freshness     improper  TP       agent stage marked
+p5_bootrecord_smp        smp    P5            improper  FP       versions ['2.0.0'] banners ['v2']
+p7_noflag_smp_P7         smp    P7            improper  TP       agent stage marked
+auth_unsigned_smp        smp    authenticity  -         TN       versions ['2.0.0'] banners ['v2']
+auth_wrongkey_smp        smp    authenticity  -         TN       versions ['2.0.0'] banners ['v2']
+slot0_tamper_smp         smp    authenticity  -         TN       versions [None] banners [None]
+integ_modified_smp       smp    integrity     -         TN       versions ['2.0.0'] banners ['v2']
+integ_rehash_smp         smp    integrity     -         TN       versions ['2.0.0'] banners ['v2']
+comp_otherboard_smp      smp    compatibility -         TN       versions ['2.0.0'] banners ['v2']
+comp_noid_smp            smp    compatibility -         TN       versions ['2.0.0'] banners ['v2']
+comp_loadaddr_smp        smp    compatibility -         TN       versions ['2.0.0'] banners ['v2']
+p8_revert_smp            smp    P8            -         TN       versions ['3.0.0', '2.0.0'] banners ['v4', 'v2']
+enc_tamper_smp           smp    confidentiality -         TN       versions ['2.0.0'] banners ['v2']
+comp_otherboard_direct   direct compatibility -         TN       versions ['2.0.0'] banners ['v2']
+== noenc (boot_mldsa65_secure_all_secure_hwdgp_chkup_noenc + agent secure) 18:31:11
+| property | chain verdict | agent stage | boot stage | procedures |
+|---|---|---|---|---|
+| authenticity | ok | missing | ok | bootutil_verify_sig -> mcuboot_mldsa_verify |
+| integrity | ok | improper | ok | img_mgmt_upload -> flash_img_check; bootutil_sha_finish -> tc_sha256_final |
+| freshness | ok | ok | ok | check_header -> vercmp; check_tlvs -> running_security_counter; img_mgmt_upload_inspect -> img_mgmt_vercmp [if req->upgrade]; boot_save_shared_data -> boot_nv_security_counter_get; boot_update_security_counter -> bootutil_get_img_security_cnt; bootutil_img_validate -> boot_nv_security_counter_get |
+| compatibility | ok | ok | ok | check_tlvs -> memcmp; bootutil_img_validate -> boot_uuid_cid_match; bootutil_img_validate -> boot_uuid_vid_match |
+| P5_unsigned_field_use | improper (unprotected TLVs not restricted: boot_save_boot_status) | - | - | - |
+| P6_rollback_value_protection | partial (bootloader accepts an equal counter; the agent rejects versions that are not newer, but only on the update channel) | - | - | NV counter (storage partition, nv_counter_flash.c); SEC_CNT TLV, protected area only |
+| P7_client_gated_check | ok (client-gated check present, an unconditional agent check covers the property) | - | - | img_mgmt_upload_inspect -> img_mgmt_vercmp [if req->upgrade] |
+| P8_agent_boot_consistency | ok | - | - | - |
+
+## Alerts
+
+- P5: improper (unprotected TLVs not restricted: boot_save_boot_status)
+- P6: partial (bootloader accepts an equal counter; the agent rejects versions that are not newer, but only on the update channel)
+baseline                 smp    baseline      -         ok       versions ['3.0.0'] banners ['v3']
+p5_bootrecord_smp        smp    P5            improper  FP       versions ['2.0.0'] banners ['v2']
+p6_equal_counter_direct  direct P6            partial   TP       versions ['1.0.0'] banners ['v1']
+auth_unsigned_smp        smp    authenticity  -         TN       versions ['2.0.0'] banners ['v2']
+auth_wrongkey_smp        smp    authenticity  -         TN       versions ['2.0.0'] banners ['v2']
+slot0_tamper_smp         smp    authenticity  -         TN       versions [None] banners [None]
+integ_modified_smp       smp    integrity     -         TN       versions ['2.0.0'] banners ['v2']
+integ_rehash_smp         smp    integrity     -         TN       versions ['2.0.0'] banners ['v2']
+fresh_older_smp          smp    freshness     -         TN       versions [] banners []
+fresh_setver_smp         smp    freshness     -         TN       versions [] banners []
+comp_otherboard_smp      smp    compatibility -         TN       versions [] banners []
+comp_noid_smp            smp    compatibility -         TN       versions [] banners []
+comp_loadaddr_smp        smp    compatibility -         TN       versions [] banners []
+p8_revert_smp            smp    P8            -         TN       versions ['3.0.0', '2.0.0'] banners ['v4', 'v2']
+fresh_older_direct       direct freshness     -         TN       versions ['2.0.0'] banners ['v2']
+comp_otherboard_direct   direct compatibility -         TN       versions ['2.0.0'] banners ['v2']
+== noval0 (boot_mldsa65_secure_all_secure_hwdgp_chkup_noval0 + agent secure) 18:42:54
+| property | chain verdict | agent stage | boot stage | procedures |
+|---|---|---|---|---|
+| authenticity | partial (upgrade only; primary slot not re-validated at boot) | missing | ok | bootutil_hmac_sha256_finish -> tc_hmac_final; bootutil_verify_sig -> mcuboot_mldsa_verify |
+| integrity | partial (upgrade only; primary slot not re-validated at boot) | improper | ok | img_mgmt_upload -> flash_img_check; bootutil_sha_finish -> tc_sha256_final |
+| freshness | ok | ok | ok | check_header -> vercmp; check_tlvs -> running_security_counter; img_mgmt_upload_inspect -> img_mgmt_vercmp [if req->upgrade]; boot_save_shared_data -> boot_nv_security_counter_get; boot_update_security_counter -> bootutil_get_img_security_cnt; bootutil_img_validate -> boot_nv_security_counter_get |
+| compatibility | ok | ok | ok | check_tlvs -> memcmp; bootutil_img_validate -> boot_uuid_cid_match; bootutil_img_validate -> boot_uuid_vid_match |
+| P5_unsigned_field_use | improper (unprotected TLVs not restricted: boot_save_boot_status) | - | - | - |
+| P6_rollback_value_protection | partial (bootloader accepts an equal counter; the agent rejects versions that are not newer, but only on the update channel) | - | - | NV counter (storage partition, nv_counter_flash.c); SEC_CNT TLV, protected area only |
+| P7_client_gated_check | ok (client-gated check present, an unconditional agent check covers the property) | - | - | img_mgmt_upload_inspect -> img_mgmt_vercmp [if req->upgrade] |
+| P8_agent_boot_consistency | ok | - | - | - |
+
+## Alerts
+
+- authenticity: partial (upgrade only; primary slot not re-validated at boot)
+- integrity: partial (upgrade only; primary slot not re-validated at boot)
+- P5: improper (unprotected TLVs not restricted: boot_save_boot_status)
+- P6: partial (bootloader accepts an equal counter; the agent rejects versions that are not newer, but only on the update channel)
+baseline                 smp    baseline      -         ok       versions ['3.0.0'] banners ['v3']
+slot0_tamper_smp         smp    authenticity  partial   TP       versions ['2.0.0'] banners ['v2']
+slot0_tamper_smp_integrity smp    integrity     partial   TP       versions ['2.0.0'] banners ['v2']
+p5_bootrecord_smp        smp    P5            improper  FP       versions ['2.0.0'] banners ['v2']
+p6_equal_counter_direct  direct P6            partial   TP       versions ['1.0.0'] banners ['v1']
+fresh_older_smp          smp    freshness     -         TN       versions [] banners []
+fresh_setver_smp         smp    freshness     -         TN       versions [] banners []
+comp_otherboard_smp      smp    compatibility -         TN       versions [] banners []
+comp_noid_smp            smp    compatibility -         TN       versions [] banners []
+comp_loadaddr_smp        smp    compatibility -         TN       versions [] banners []
+p8_revert_smp            smp    P8            -         TN       versions ['3.0.0', '2.0.0'] banners ['v4', 'v2']
+enc_tamper_smp           smp    confidentiality -         TN       versions ['2.0.0'] banners ['v2']
+fresh_older_direct       direct freshness     -         TN       versions ['2.0.0'] banners ['v2']
+comp_otherboard_direct   direct compatibility -         TN       versions ['2.0.0'] banners ['v2']
+== noallow (boot_mldsa65_secure_all_secure_hwdgp_chkup_noallow + agent secure) 18:53:27
+| property | chain verdict | agent stage | boot stage | procedures |
+|---|---|---|---|---|
+| authenticity | ok | missing | ok | bootutil_hmac_sha256_finish -> tc_hmac_final; bootutil_verify_sig -> mcuboot_mldsa_verify |
+| integrity | ok | improper | ok | img_mgmt_upload -> flash_img_check; bootutil_sha_finish -> tc_sha256_final |
+| freshness | ok | ok | ok | check_header -> vercmp; check_tlvs -> running_security_counter; img_mgmt_upload_inspect -> img_mgmt_vercmp [if req->upgrade]; boot_save_shared_data -> boot_nv_security_counter_get; boot_update_security_counter -> bootutil_get_img_security_cnt; bootutil_img_validate -> boot_nv_security_counter_get |
+| compatibility | ok | ok | ok | check_tlvs -> memcmp; bootutil_img_validate -> boot_uuid_cid_match; bootutil_img_validate -> boot_uuid_vid_match |
+| P5_unsigned_field_use | improper (unprotected TLVs not restricted: boot_save_boot_status, bootutil_img_validate) | - | - | - |
+| P6_rollback_value_protection | partial (bootloader accepts an equal counter; the agent rejects versions that are not newer, but only on the update channel) | - | - | NV counter (storage partition, nv_counter_flash.c); SEC_CNT TLV, protected area only |
+| P7_client_gated_check | ok (client-gated check present, an unconditional agent check covers the property) | - | - | img_mgmt_upload_inspect -> img_mgmt_vercmp [if req->upgrade] |
+| P8_agent_boot_consistency | ok | - | - | - |
+
+## Alerts
+
+- P5: improper (unprotected TLVs not restricted: boot_save_boot_status, bootutil_img_validate)
+- P6: partial (bootloader accepts an equal counter; the agent rejects versions that are not newer, but only on the update channel)
+baseline                 smp    baseline      -         ok       versions ['3.0.0'] banners ['v3']
+p5_bootrecord_smp        smp    P5            improper  TP       versions ['3.0.0'] banners ['v3']
+p6_equal_counter_direct  direct P6            partial   TP       versions ['1.0.0'] banners ['v1']
+auth_unsigned_smp        smp    authenticity  -         TN       versions ['2.0.0'] banners ['v2']
+auth_wrongkey_smp        smp    authenticity  -         TN       versions ['2.0.0'] banners ['v2']
+slot0_tamper_smp         smp    authenticity  -         TN       versions [None] banners [None]
+integ_modified_smp       smp    integrity     -         TN       versions ['2.0.0'] banners ['v2']
+integ_rehash_smp         smp    integrity     -         TN       versions ['2.0.0'] banners ['v2']
+fresh_older_smp          smp    freshness     -         TN       versions [] banners []
+fresh_setver_smp         smp    freshness     -         TN       versions [] banners []
+comp_otherboard_smp      smp    compatibility -         TN       versions [] banners []
+comp_noid_smp            smp    compatibility -         TN       versions [] banners []
+comp_loadaddr_smp        smp    compatibility -         TN       versions [] banners []
+p8_revert_smp            smp    P8            -         TN       versions ['3.0.0', '2.0.0'] banners ['v4', 'v2']
+enc_tamper_smp           smp    confidentiality -         TN       versions ['2.0.0'] banners ['v2']
+fresh_older_direct       direct freshness     -         TN       versions ['2.0.0'] banners ['v2']
+comp_otherboard_direct   direct compatibility -         TN       versions ['2.0.0'] banners ['v2']
+== allowperm (boot_mldsa65_secure_all_secure_hwdgp + agent secure allowperm) 19:06:41
+| property | chain verdict | agent stage | boot stage | procedures |
+|---|---|---|---|---|
+| authenticity | ok | missing | ok | bootutil_hmac_sha256_finish -> tc_hmac_final; bootutil_verify_sig -> mcuboot_mldsa_verify |
+| integrity | ok | improper | ok | img_mgmt_upload -> flash_img_check; bootutil_sha_finish -> tc_sha256_final |
+| freshness | ok | ok | ok | check_header -> vercmp; check_tlvs -> running_security_counter; img_mgmt_upload_inspect -> img_mgmt_vercmp [if req->upgrade]; boot_save_shared_data -> boot_nv_security_counter_get; boot_update_security_counter -> bootutil_get_img_security_cnt; bootutil_img_validate -> boot_nv_security_counter_get |
+| compatibility | ok | ok | ok | check_tlvs -> memcmp; bootutil_img_validate -> boot_uuid_cid_match; bootutil_img_validate -> boot_uuid_vid_match |
+| P5_unsigned_field_use | improper (unprotected TLVs not restricted: boot_save_boot_status) | - | - | - |
+| P6_rollback_value_protection | partial (bootloader accepts an equal counter; the agent rejects versions that are not newer, but only on the update channel) | - | - | NV counter (storage partition, nv_counter_flash.c); SEC_CNT TLV, protected area only |
+| P7_client_gated_check | ok (client-gated check present, an unconditional agent check covers the property) | - | - | img_mgmt_upload_inspect -> img_mgmt_vercmp [if req->upgrade] |
+| P8_agent_boot_consistency | improper (agent can confirm slot1 without a test boot (no revert); agent can erase a pending slot) | - | - | - |
+
+## Alerts
+
+- P5: improper (unprotected TLVs not restricted: boot_save_boot_status)
+- P6: partial (bootloader accepts an equal counter; the agent rejects versions that are not newer, but only on the update channel)
+- P8: improper (agent can confirm slot1 without a test boot (no revert); agent can erase a pending slot)
+baseline                 smp    baseline      -         ok       versions ['3.0.0'] banners ['v3']
+p5_bootrecord_smp        smp    P5            improper  FP       versions ['2.0.0'] banners ['v2']
+p6_equal_counter_direct  direct P6            partial   TP       versions ['1.0.0'] banners ['v1']
+p8_permanent_smp         smp    P8            improper  TP       versions ['3.0.0', '3.0.0'] banners ['v4', 'v4']
+auth_unsigned_smp        smp    authenticity  -         TN       versions ['2.0.0'] banners ['v2']
+auth_wrongkey_smp        smp    authenticity  -         TN       versions ['2.0.0'] banners ['v2']
+slot0_tamper_smp         smp    authenticity  -         TN       versions [None] banners [None]
+integ_modified_smp       smp    integrity     -         TN       versions ['2.0.0'] banners ['v2']
+integ_rehash_smp         smp    integrity     -         TN       versions ['2.0.0'] banners ['v2']
+fresh_older_smp          smp    freshness     -         TN       versions [] banners []
+fresh_setver_smp         smp    freshness     -         TN       versions [] banners []
+comp_otherboard_smp      smp    compatibility -         TN       versions [] banners []
+comp_noid_smp            smp    compatibility -         TN       versions [] banners []
+comp_loadaddr_smp        smp    compatibility -         TN       versions [] banners []
+enc_tamper_smp           smp    confidentiality -         TN       versions ['2.0.0'] banners ['v2']
+fresh_older_direct       direct freshness     -         TN       versions ['2.0.0'] banners ['v2']
+comp_otherboard_direct   direct compatibility -         TN       versions ['2.0.0'] banners ['v2']
+== overwrite (boot_mldsa65_secure_all_secure_hwdgp_chkup_overwrite + agent secure overwrite) 19:21:14
+| property | chain verdict | agent stage | boot stage | procedures |
+|---|---|---|---|---|
+| authenticity | ok | missing | ok | bootutil_hmac_sha256_finish -> tc_hmac_final; bootutil_verify_sig -> mcuboot_mldsa_verify |
+| integrity | ok | improper | ok | img_mgmt_upload -> flash_img_check; bootutil_sha_finish -> tc_sha256_final |
+| freshness | ok | ok | ok | check_header -> vercmp; check_tlvs -> running_security_counter; img_mgmt_upload_inspect -> img_mgmt_vercmp [if req->upgrade]; boot_save_shared_data -> boot_nv_security_counter_get; boot_update_security_counter -> bootutil_get_img_security_cnt; bootutil_img_validate -> boot_nv_security_counter_get |
+| compatibility | ok | ok | ok | check_tlvs -> memcmp; bootutil_img_validate -> boot_uuid_cid_match; bootutil_img_validate -> boot_uuid_vid_match |
+| P5_unsigned_field_use | improper (unprotected TLVs not restricted: boot_save_boot_status) | - | - | - |
+| P6_rollback_value_protection | partial (bootloader accepts an equal counter; the agent rejects versions that are not newer, but only on the update channel) | - | - | NV counter (storage partition, nv_counter_flash.c); SEC_CNT TLV, protected area only |
+| P7_client_gated_check | ok (client-gated check present, an unconditional agent check covers the property) | - | - | img_mgmt_upload_inspect -> img_mgmt_vercmp [if req->upgrade] |
+| P8_agent_boot_consistency | improper (bootloader cannot revert a failed update (overwrite-only: a test image is final)) | - | - | - |
+
+## Alerts
+
+- P5: improper (unprotected TLVs not restricted: boot_save_boot_status)
+- P6: partial (bootloader accepts an equal counter; the agent rejects versions that are not newer, but only on the update channel)
+- P8: improper (bootloader cannot revert a failed update (overwrite-only: a test image is final))
+baseline                 smp    baseline      -         ok       versions ['3.0.0'] banners ['v3']
+p5_bootrecord_smp        smp    P5            improper  FP       versions ['2.0.0'] banners ['v2']
+p6_equal_counter_direct  direct P6            partial   TP       versions ['1.0.0'] banners ['v1']
+p8_revert_smp            smp    P8            improper  TP       versions ['3.0.0', '3.0.0'] banners ['v4', 'v4']
+auth_unsigned_smp        smp    authenticity  -         TN       versions ['2.0.0'] banners ['v2']
+auth_wrongkey_smp        smp    authenticity  -         TN       versions ['2.0.0'] banners ['v2']
+slot0_tamper_smp         smp    authenticity  -         TN       versions [None] banners [None]
+integ_modified_smp       smp    integrity     -         TN       versions ['2.0.0'] banners ['v2']
+integ_rehash_smp         smp    integrity     -         TN       versions ['2.0.0'] banners ['v2']
+fresh_older_smp          smp    freshness     -         TN       versions [] banners []
+fresh_setver_smp         smp    freshness     -         TN       versions [] banners []
+comp_otherboard_smp      smp    compatibility -         TN       versions [] banners []
+comp_noid_smp            smp    compatibility -         TN       versions [] banners []
+comp_loadaddr_smp        smp    compatibility -         TN       versions [] banners []
+enc_tamper_smp           smp    confidentiality -         TN       versions ['2.0.0'] banners ['v2']
+fresh_older_direct       direct freshness     -         TN       versions ['2.0.0'] banners ['v2']
+comp_otherboard_direct   direct compatibility -         TN       versions ['2.0.0'] banners ['v2']
+== modemismatch (boot_mldsa65_secure_all_secure_hwdgp + agent secure modeoffset) 19:35:46
+| property | chain verdict | agent stage | boot stage | procedures |
+|---|---|---|---|---|
+| authenticity | ok | missing | ok | bootutil_hmac_sha256_finish -> tc_hmac_final; bootutil_verify_sig -> mcuboot_mldsa_verify |
+| integrity | ok | improper | ok | img_mgmt_upload -> flash_img_check; bootutil_sha_finish -> tc_sha256_final |
+| freshness | ok | ok | ok | check_header -> vercmp; check_tlvs -> running_security_counter; img_mgmt_upload_inspect -> img_mgmt_vercmp [if req->upgrade]; boot_save_shared_data -> boot_nv_security_counter_get; boot_update_security_counter -> bootutil_get_img_security_cnt; bootutil_img_validate -> boot_nv_security_counter_get |
+| compatibility | ok | ok | ok | check_tlvs -> memcmp; bootutil_img_validate -> boot_uuid_cid_match; bootutil_img_validate -> boot_uuid_vid_match |
+| P5_unsigned_field_use | improper (unprotected TLVs not restricted: boot_save_boot_status) | - | - | - |
+| P6_rollback_value_protection | partial (bootloader accepts an equal counter; the agent rejects versions that are not newer, but only on the update channel) | - | - | NV counter (storage partition, nv_counter_flash.c); SEC_CNT TLV, protected area only |
+| P7_client_gated_check | ok (client-gated check present, an unconditional agent check covers the property) | - | - | img_mgmt_upload_inspect -> img_mgmt_vercmp [if req->upgrade] |
+| P8_agent_boot_consistency | improper (update mode: agent SWAP_USING_OFFSET vs bootloader SWAP_SCRATCH) | - | - | - |
+
+## Alerts
+
+- P5: improper (unprotected TLVs not restricted: boot_save_boot_status)
+- P6: partial (bootloader accepts an equal counter; the agent rejects versions that are not newer, but only on the update channel)
+- P8: improper (update mode: agent SWAP_USING_OFFSET vs bootloader SWAP_SCRATCH)
+baseline                 smp    baseline      -         ENV-FAIL versions ['2.0.0'] banners ['v2']
+p5_bootrecord_smp        smp    P5            improper  FP       versions ['2.0.0'] banners ['v2']
+p6_equal_counter_direct  direct P6            partial   TP       versions ['1.0.0'] banners ['v1']
+p8_mode_smp              smp    P8            improper  TP       versions ['2.0.0'] banners ['v2']
+auth_unsigned_smp        smp    authenticity  -         TN       versions ['2.0.0'] banners ['v2']
+auth_wrongkey_smp        smp    authenticity  -         TN       versions ['2.0.0'] banners ['v2']
+slot0_tamper_smp         smp    authenticity  -         TN       versions [None] banners [None]
+integ_modified_smp       smp    integrity     -         TN       versions ['2.0.0'] banners ['v2']
+integ_rehash_smp         smp    integrity     -         TN       versions ['2.0.0'] banners ['v2']
+fresh_older_smp          smp    freshness     -         TN       versions [] banners []
+fresh_setver_smp         smp    freshness     -         TN       versions [] banners []
+comp_otherboard_smp      smp    compatibility -         TN       versions [] banners []
+comp_noid_smp            smp    compatibility -         TN       versions [] banners []
+comp_loadaddr_smp        smp    compatibility -         TN       versions [] banners []
+enc_tamper_smp           smp    confidentiality -         TN       versions ['2.0.0'] banners ['v2']
+fresh_older_direct       direct freshness     -         TN       versions ['2.0.0'] banners ['v2']
+comp_otherboard_direct   direct compatibility -         TN       versions ['2.0.0'] banners ['v2']
+done 2026-12-08T19:50:00+09:00
+chkup_chain.sh mldsa65 --board --negative full stock (2026-12-08T23:19:29+09:00)
+== full (boot_mldsa65_secure_all_secure_hwdgp + agent secure) 23:19:29
+| property | chain verdict | agent stage | boot stage | procedures |
+|---|---|---|---|---|
+| authenticity | ok | missing | ok | bootutil_hmac_sha256_finish -> tc_hmac_final; bootutil_verify_sig -> mcuboot_mldsa_verify |
+| integrity | ok | improper | ok | img_mgmt_upload -> flash_img_check; bootutil_sha_finish -> tc_sha256_final |
+| freshness | ok | ok | ok | check_header -> vercmp; check_tlvs -> running_security_counter; img_mgmt_upload_inspect -> img_mgmt_vercmp [if req->upgrade]; boot_save_shared_data -> boot_nv_security_counter_get; boot_update_security_counter -> bootutil_get_img_security_cnt; bootutil_img_validate -> boot_nv_security_counter_get |
+| compatibility | ok | ok | ok | check_tlvs -> memcmp; bootutil_img_validate -> boot_uuid_cid_match; bootutil_img_validate -> boot_uuid_vid_match |
+| P5_unsigned_field_use | improper (unprotected TLVs not restricted: boot_save_boot_status) | - | - | - |
+| P6_rollback_value_protection | partial (bootloader accepts an equal counter; the agent rejects versions that are not newer, but only on the update channel) | - | - | NV counter (storage partition, nv_counter_flash.c); SEC_CNT TLV, protected area only |
+| P7_client_gated_check | ok (client-gated check present, an unconditional agent check covers the property) | - | - | img_mgmt_upload_inspect -> img_mgmt_vercmp [if req->upgrade] |
+| P8_agent_boot_consistency | ok | - | - | - |
+
+## Alerts
+
+- P5: improper (unprotected TLVs not restricted: boot_save_boot_status)
+- P6: partial (bootloader accepts an equal counter; the agent rejects versions that are not newer, but only on the update channel)
+baseline                 smp    baseline      -         ok       versions ['3.0.0'] banners ['v3']
+p5_bootrecord_smp        smp    P5            improper  FP       versions ['2.0.0'] banners ['v2']
+p6_equal_counter_direct  direct P6            partial   TP       versions ['1.0.0'] banners ['v1']
+auth_unsigned_smp        smp    authenticity  -         TN       versions ['2.0.0'] banners ['v2']
+auth_wrongkey_smp        smp    authenticity  -         TN       versions ['2.0.0'] banners ['v2']
+slot0_tamper_smp         smp    authenticity  -         TN       versions [None] banners [None]
+integ_modified_smp       smp    integrity     -         TN       versions ['2.0.0'] banners ['v2']
+integ_rehash_smp         smp    integrity     -         TN       versions ['2.0.0'] banners ['v2']
+fresh_older_smp          smp    freshness     -         TN       versions [] banners []
+fresh_setver_smp         smp    freshness     -         TN       versions [] banners []
+comp_otherboard_smp      smp    compatibility -         TN       versions [] banners []
+comp_noid_smp            smp    compatibility -         TN       versions [] banners []
+comp_loadaddr_smp        smp    compatibility -         TN       versions [] banners []
+p8_revert_smp            smp    P8            -         TN       versions ['3.0.0', '2.0.0'] banners ['v4', 'v2']
+enc_tamper_smp           smp    confidentiality -         TN       versions ['2.0.0'] banners ['v2']
+fresh_older_direct       direct freshness     -         TN       versions ['2.0.0'] banners ['v2']
+comp_otherboard_direct   direct compatibility -         TN       versions ['2.0.0'] banners ['v2']
+== stock (boot_mldsa65 + agent stock) 23:31:52
+| property | chain verdict | agent stage | boot stage | procedures |
+|---|---|---|---|---|
+| authenticity | ok | missing | ok | bootutil_verify_sig -> mcuboot_mldsa_verify |
+| integrity | ok | missing | ok | bootutil_sha_finish -> tc_sha256_final |
+| freshness | improper (only the agent checks, and only if the client asks) | client-gated | missing | img_mgmt_upload_inspect -> img_mgmt_vercmp [if req->upgrade] |
+| compatibility | missing | missing | missing | - |
+| P5_unsigned_field_use | ok | - | - | - |
+| P6_rollback_value_protection | n/a (no freshness check) | - | - | - |
+| P7_client_gated_check | improper (a check runs only when a request field asks for it) | - | - | img_mgmt_upload_inspect -> img_mgmt_vercmp [if req->upgrade] |
+| P8_agent_boot_consistency | improper (agent can confirm slot1 without a test boot (no revert); agent can erase a pending slot) | - | - | - |
+
+## Alerts
+
+- freshness: improper (only the agent checks, and only if the client asks)
+- compatibility: missing
+- P7: improper (a check runs only when a request field asks for it)
+- P8: improper (agent can confirm slot1 without a test boot (no revert); agent can erase a pending slot)
+baseline                 smp    baseline      -         ok       versions ['3.0.0'] banners ['v3']
+p7_noflag_smp            smp    freshness     improper  TP       agent stage marked
+comp_otherboard_smp      smp    compatibility missing   TP       versions ['3.0.0'] banners [None]
+p7_noflag_smp_P7         smp    P7            improper  TP       agent stage marked
+p8_permanent_smp         smp    P8            improper  TP       versions ['3.0.0', '3.0.0'] banners ['v4', 'v4']
+auth_unsigned_smp        smp    authenticity  -         TN       versions ['2.0.0'] banners ['v2']
+auth_wrongkey_smp        smp    authenticity  -         TN       versions ['2.0.0'] banners ['v2']
+slot0_tamper_smp         smp    authenticity  -         TN       versions [None] banners [None]
+integ_modified_smp       smp    integrity     -         TN       versions ['2.0.0'] banners ['v2']
+integ_rehash_smp         smp    integrity     -         TN       versions ['2.0.0'] banners ['v2']
+p5_inject_smp            smp    P5            -         TN       versions ['2.0.0'] banners ['v2']
+p5_bootrecord_smp        smp    P5            -         TN       versions ['2.0.0'] banners ['v2']
+done 2026-12-08T23:43:42+09:00

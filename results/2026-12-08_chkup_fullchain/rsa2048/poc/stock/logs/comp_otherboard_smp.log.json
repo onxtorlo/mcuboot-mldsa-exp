@@ -1,0 +1,74 @@
+{
+ "image": "/home/onxtorlo/secureboot/mcuboot-mldsa-exp/results/2026-12-08_chkup_fullchain/rsa2048/poc/stock/images/up_other.bin",
+ "size": 36923,
+ "stage": "reset",
+ "states_before": {
+  "version": 1,
+  "sequence": 1,
+  "smp_data": "b'\\t\\x00\\x00\\x86\\x00\\x01\\x01\\x00\\xbffimages\\x9f\\xbfdslot\\x00gversione2.0.0dhashX \\x14s\\xd1X\\xc7\\xa9\\x97l\\xe7V\\xd6\\x84\\x11\\xb7l\\x04\\xaf1\\x1b\\x95\\x06\\xa4\\xae\\xd1;6\\xbd!\\x0f\\x84S\\xf4hbootable\\xf5gpending\\xf4iconfirmed\\xf5factive\\xf5ipermanent\\xf4\\xff\\xffksplitStatus\\x00\\xff'",
+  "images": [
+   {
+    "slot": 0,
+    "version": "2.0.0",
+    "image": null,
+    "hash": "b'\\x14s\\xd1X\\xc7\\xa9\\x97l\\xe7V\\xd6\\x84\\x11\\xb7l\\x04\\xaf1\\x1b\\x95\\x06\\xa4\\xae\\xd1;6\\xbd!\\x0f\\x84S\\xf4'",
+    "bootable": true,
+    "pending": false,
+    "confirmed": true,
+    "active": true,
+    "permanent": false
+   }
+  ],
+  "splitStatus": 0
+ },
+ "uploaded": 36923,
+ "states_after": {
+  "version": 1,
+  "sequence": 1,
+  "smp_data": "b\"\\x0b\\x00\\x00\\xf4\\x00\\x01\\x01\\x00\\xbffimages\\x9f\\xbfdslot\\x00gversione2.0.0dhashX \\x14s\\xd1X\\xc7\\xa9\\x97l\\xe7V\\xd6\\x84\\x11\\xb7l\\x04\\xaf1\\x1b\\x95\\x06\\xa4\\xae\\xd1;6\\xbd!\\x0f\\x84S\\xf4hbootable\\xf5gpending\\xf4iconfirmed\\xf5factive\\xf5ipermanent\\xf4\\xff\\xbfdslot\\x01gversione3.0.0dhashX \\xd7\\x9f\\xba\\xb9qT\\xdd\\xe5Ow]U\\xf6Nv\\xadGBp\\x13\\xec'\\xad\\x02\\xe1\\xc7\\x07\\x91\\x95\\x92\\x92\\xbdhbootable\\xf5gpending\\xf5iconfirmed\\xf4factive\\xf4ipermanent\\xf4\\xff\\xffksplitStatus\\x00\\xff\"",
+  "images": [
+   {
+    "slot": 0,
+    "version": "2.0.0",
+    "image": null,
+    "hash": "b'\\x14s\\xd1X\\xc7\\xa9\\x97l\\xe7V\\xd6\\x84\\x11\\xb7l\\x04\\xaf1\\x1b\\x95\\x06\\xa4\\xae\\xd1;6\\xbd!\\x0f\\x84S\\xf4'",
+    "bootable": true,
+    "pending": false,
+    "confirmed": true,
+    "active": true,
+    "permanent": false
+   },
+   {
+    "slot": 1,
+    "version": "3.0.0",
+    "image": null,
+    "hash": "b\"\\xd7\\x9f\\xba\\xb9qT\\xdd\\xe5Ow]U\\xf6Nv\\xadGBp\\x13\\xec'\\xad\\x02\\xe1\\xc7\\x07\\x91\\x95\\x92\\x92\\xbd\"",
+    "bootable": true,
+    "pending": true,
+    "confirmed": false,
+    "active": false,
+    "permanent": false
+   }
+  ],
+  "splitStatus": 0
+ },
+ "reset": "ok",
+ "smp_seconds": 7.3,
+ "boot_tags": [],
+ "verdict": "no_boot",
+ "logs": [
+  [
+   "*** Booting MCUboot e0e92c72472a ***",
+   "*** Using Zephyr OS build dccb09599635 ***",
+   "I: Starting bootloader",
+   "I: Primary image: magic=unset, swap_type=0x1, copy_done=0x3, image_ok=0x3",
+   "I: Scratch: magic=unset, swap_type=0x1, copy_done=0x3, image_ok=0x3",
+   "I: Boot source: primary slot",
+   "I: Image index: 0, Swap type: test",
+   "I: Starting swap using scratch algorithm.",
+   "I: Bootloader chainload address offset: 0x20000",
+   "I: Image version: v3.0.0",
+   "I: Jumping to the first image slot\r\ufffd\ufffd\ufffd"
+  ]
+ ]
+}

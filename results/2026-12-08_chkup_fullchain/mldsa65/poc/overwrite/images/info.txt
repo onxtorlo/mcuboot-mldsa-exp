@@ -1,0 +1,172 @@
+== base.bin
+{'load': 131072, 'hdr_size': 512, 'prot_size': 147, 'img_size': 60744, 'flags': 256, 'version': '2.0.0+0', 'tlv_off': 61256, 'protected_info_off': 61256, 'protected_tot': 147, 'unprotected_info_off': 61403, 'unprotected_tot': 3389, 'hashed_end': 61403}
+  protected   type 0x0050 len    4 at 0xef50
+  protected   type 0x0060 len   91 at 0xef58
+  protected   type 0x0074 len   16 at 0xefb7
+  protected   type 0x0075 len   16 at 0xefcb
+  unprotected type 0x0010 len   32 at 0xefe3
+  unprotected type 0x0001 len   32 at 0xf007
+  unprotected type 0x0027 len 3309 at 0xf02b
+== base_tampered.bin
+{'load': 131072, 'hdr_size': 512, 'prot_size': 147, 'img_size': 60744, 'flags': 256, 'version': '2.0.0+0', 'tlv_off': 61256, 'protected_info_off': 61256, 'protected_tot': 147, 'unprotected_info_off': 61403, 'unprotected_tot': 3389, 'hashed_end': 61403}
+  protected   type 0x0050 len    4 at 0xef50
+  protected   type 0x0060 len   91 at 0xef58
+  protected   type 0x0074 len   16 at 0xefb7
+  protected   type 0x0075 len   16 at 0xefcb
+  unprotected type 0x0010 len   32 at 0xefe3
+  unprotected type 0x0001 len   32 at 0xf007
+  unprotected type 0x0027 len 3309 at 0xf02b
+== up_bootrecord.bin
+{'load': 131072, 'hdr_size': 512, 'prot_size': 147, 'img_size': 60744, 'flags': 256, 'version': '3.0.0+0', 'tlv_off': 61256, 'protected_info_off': 61256, 'protected_tot': 147, 'unprotected_info_off': 61403, 'unprotected_tot': 3400, 'hashed_end': 61403}
+  protected   type 0x0050 len    4 at 0xef50
+  protected   type 0x0060 len   91 at 0xef58
+  protected   type 0x0074 len   16 at 0xefb7
+  protected   type 0x0075 len   16 at 0xefcb
+  unprotected type 0x0010 len   32 at 0xefe3
+  unprotected type 0x0001 len   32 at 0xf007
+  unprotected type 0x0027 len 3309 at 0xf02b
+  unprotected type 0x0060 len    7 at 0xfd1c
+== up_enc_tamper.bin
+{'load': 131072, 'hdr_size': 512, 'prot_size': 147, 'img_size': 60752, 'flags': 260, 'version': '3.0.0+0', 'tlv_off': 61264, 'protected_info_off': 61264, 'protected_tot': 147, 'unprotected_info_off': 61411, 'unprotected_tot': 4529, 'hashed_end': 61411}
+  protected   type 0x0050 len    4 at 0xef58
+  protected   type 0x0060 len   91 at 0xef60
+  protected   type 0x0074 len   16 at 0xefbf
+  protected   type 0x0075 len   16 at 0xefd3
+  unprotected type 0x0010 len   32 at 0xefeb
+  unprotected type 0x0001 len   32 at 0xf00f
+  unprotected type 0x0027 len 3309 at 0xf033
+  unprotected type 0x0035 len 1136 at 0xfd24
+== up_inject.bin
+{'load': 131072, 'hdr_size': 512, 'prot_size': 147, 'img_size': 60744, 'flags': 256, 'version': '3.0.0+0', 'tlv_off': 61256, 'protected_info_off': 61256, 'protected_tot': 147, 'unprotected_info_off': 61403, 'unprotected_tot': 3397, 'hashed_end': 61403}
+  protected   type 0x0050 len    4 at 0xef50
+  protected   type 0x0060 len   91 at 0xef58
+  protected   type 0x0074 len   16 at 0xefb7
+  protected   type 0x0075 len   16 at 0xefcb
+  unprotected type 0x0010 len   32 at 0xefe3
+  unprotected type 0x0001 len   32 at 0xf007
+  unprotected type 0x0027 len 3309 at 0xf02b
+  unprotected type 0x0050 len    4 at 0xfd1c
+== up_legit.bin
+{'load': 131072, 'hdr_size': 512, 'prot_size': 147, 'img_size': 60752, 'flags': 260, 'version': '3.0.0+0', 'tlv_off': 61264, 'protected_info_off': 61264, 'protected_tot': 147, 'unprotected_info_off': 61411, 'unprotected_tot': 4529, 'hashed_end': 61411}
+  protected   type 0x0050 len    4 at 0xef58
+  protected   type 0x0060 len   91 at 0xef60
+  protected   type 0x0074 len   16 at 0xefbf
+  protected   type 0x0075 len   16 at 0xefd3
+  unprotected type 0x0010 len   32 at 0xefeb
+  unprotected type 0x0001 len   32 at 0xf00f
+  unprotected type 0x0027 len 3309 at 0xf033
+  unprotected type 0x0035 len 1136 at 0xfd24
+== up_loadaddr.bin
+{'load': 1179648, 'hdr_size': 512, 'prot_size': 147, 'img_size': 60744, 'flags': 256, 'version': '3.0.0+0', 'tlv_off': 61256, 'protected_info_off': 61256, 'protected_tot': 147, 'unprotected_info_off': 61403, 'unprotected_tot': 3389, 'hashed_end': 61403}
+  protected   type 0x0050 len    4 at 0xef50
+  protected   type 0x0060 len   91 at 0xef58
+  protected   type 0x0074 len   16 at 0xefb7
+  protected   type 0x0075 len   16 at 0xefcb
+  unprotected type 0x0010 len   32 at 0xefe3
+  unprotected type 0x0001 len   32 at 0xf007
+  unprotected type 0x0027 len 3309 at 0xf02b
+== up_mod.bin
+{'load': 131072, 'hdr_size': 512, 'prot_size': 147, 'img_size': 60744, 'flags': 256, 'version': '3.0.0+0', 'tlv_off': 61256, 'protected_info_off': 61256, 'protected_tot': 147, 'unprotected_info_off': 61403, 'unprotected_tot': 3389, 'hashed_end': 61403}
+  protected   type 0x0050 len    4 at 0xef50
+  protected   type 0x0060 len   91 at 0xef58
+  protected   type 0x0074 len   16 at 0xefb7
+  protected   type 0x0075 len   16 at 0xefcb
+  unprotected type 0x0010 len   32 at 0xefe3
+  unprotected type 0x0001 len   32 at 0xf007
+  unprotected type 0x0027 len 3309 at 0xf02b
+== up_noid.bin
+{'load': 131072, 'hdr_size': 512, 'prot_size': 107, 'img_size': 60744, 'flags': 256, 'version': '3.0.0+0', 'tlv_off': 61256, 'protected_info_off': 61256, 'protected_tot': 107, 'unprotected_info_off': 61363, 'unprotected_tot': 3389, 'hashed_end': 61363}
+  protected   type 0x0050 len    4 at 0xef50
+  protected   type 0x0060 len   91 at 0xef58
+  unprotected type 0x0010 len   32 at 0xefbb
+  unprotected type 0x0001 len   32 at 0xefdf
+  unprotected type 0x0027 len 3309 at 0xf003
+== up_older.bin
+{'load': 131072, 'hdr_size': 512, 'prot_size': 147, 'img_size': 60744, 'flags': 256, 'version': '1.0.0+0', 'tlv_off': 61256, 'protected_info_off': 61256, 'protected_tot': 147, 'unprotected_info_off': 61403, 'unprotected_tot': 3389, 'hashed_end': 61403}
+  protected   type 0x0050 len    4 at 0xef50
+  protected   type 0x0060 len   91 at 0xef58
+  protected   type 0x0074 len   16 at 0xefb7
+  protected   type 0x0075 len   16 at 0xefcb
+  unprotected type 0x0010 len   32 at 0xefe3
+  unprotected type 0x0001 len   32 at 0xf007
+  unprotected type 0x0027 len 3309 at 0xf02b
+== up_older_c5.bin
+{'load': 131072, 'hdr_size': 512, 'prot_size': 147, 'img_size': 60744, 'flags': 256, 'version': '1.0.0+0', 'tlv_off': 61256, 'protected_info_off': 61256, 'protected_tot': 147, 'unprotected_info_off': 61403, 'unprotected_tot': 3389, 'hashed_end': 61403}
+  protected   type 0x0050 len    4 at 0xef50
+  protected   type 0x0060 len   91 at 0xef58
+  protected   type 0x0074 len   16 at 0xefb7
+  protected   type 0x0075 len   16 at 0xefcb
+  unprotected type 0x0010 len   32 at 0xefe3
+  unprotected type 0x0001 len   32 at 0xf007
+  unprotected type 0x0027 len 3309 at 0xf02b
+== up_older_inject.bin
+{'load': 131072, 'hdr_size': 512, 'prot_size': 147, 'img_size': 60744, 'flags': 256, 'version': '1.0.0+0', 'tlv_off': 61256, 'protected_info_off': 61256, 'protected_tot': 147, 'unprotected_info_off': 61403, 'unprotected_tot': 3397, 'hashed_end': 61403}
+  protected   type 0x0050 len    4 at 0xef50
+  protected   type 0x0060 len   91 at 0xef58
+  protected   type 0x0074 len   16 at 0xefb7
+  protected   type 0x0075 len   16 at 0xefcb
+  unprotected type 0x0010 len   32 at 0xefe3
+  unprotected type 0x0001 len   32 at 0xf007
+  unprotected type 0x0027 len 3309 at 0xf02b
+  unprotected type 0x0050 len    4 at 0xfd1c
+== up_other.bin
+{'load': 131072, 'hdr_size': 512, 'prot_size': 147, 'img_size': 60644, 'flags': 256, 'version': '3.0.0+0', 'tlv_off': 61156, 'protected_info_off': 61156, 'protected_tot': 147, 'unprotected_info_off': 61303, 'unprotected_tot': 3389, 'hashed_end': 61303}
+  protected   type 0x0050 len    4 at 0xeeec
+  protected   type 0x0060 len   91 at 0xeef4
+  protected   type 0x0074 len   16 at 0xef53
+  protected   type 0x0075 len   16 at 0xef67
+  unprotected type 0x0010 len   32 at 0xef7f
+  unprotected type 0x0001 len   32 at 0xefa3
+  unprotected type 0x0027 len 3309 at 0xefc7
+== up_plain.bin
+{'load': 131072, 'hdr_size': 512, 'prot_size': 147, 'img_size': 60744, 'flags': 256, 'version': '3.0.0+0', 'tlv_off': 61256, 'protected_info_off': 61256, 'protected_tot': 147, 'unprotected_info_off': 61403, 'unprotected_tot': 3389, 'hashed_end': 61403}
+  protected   type 0x0050 len    4 at 0xef50
+  protected   type 0x0060 len   91 at 0xef58
+  protected   type 0x0074 len   16 at 0xefb7
+  protected   type 0x0075 len   16 at 0xefcb
+  unprotected type 0x0010 len   32 at 0xefe3
+  unprotected type 0x0001 len   32 at 0xf007
+  unprotected type 0x0027 len 3309 at 0xf02b
+== up_rehash.bin
+{'load': 131072, 'hdr_size': 512, 'prot_size': 147, 'img_size': 60744, 'flags': 256, 'version': '3.0.0+0', 'tlv_off': 61256, 'protected_info_off': 61256, 'protected_tot': 147, 'unprotected_info_off': 61403, 'unprotected_tot': 3389, 'hashed_end': 61403}
+  protected   type 0x0050 len    4 at 0xef50
+  protected   type 0x0060 len   91 at 0xef58
+  protected   type 0x0074 len   16 at 0xefb7
+  protected   type 0x0075 len   16 at 0xefcb
+  unprotected type 0x0010 len   32 at 0xefe3
+  unprotected type 0x0001 len   32 at 0xf007
+  unprotected type 0x0027 len 3309 at 0xf02b
+== up_selftest_fail.bin
+{'load': 131072, 'hdr_size': 512, 'prot_size': 147, 'img_size': 60484, 'flags': 256, 'version': '3.0.0+0', 'tlv_off': 60996, 'protected_info_off': 60996, 'protected_tot': 147, 'unprotected_info_off': 61143, 'unprotected_tot': 3389, 'hashed_end': 61143}
+  protected   type 0x0050 len    4 at 0xee4c
+  protected   type 0x0060 len   91 at 0xee54
+  protected   type 0x0074 len   16 at 0xeeb3
+  protected   type 0x0075 len   16 at 0xeec7
+  unprotected type 0x0010 len   32 at 0xeedf
+  unprotected type 0x0001 len   32 at 0xef03
+  unprotected type 0x0027 len 3309 at 0xef27
+== up_setver.bin
+{'load': 131072, 'hdr_size': 512, 'prot_size': 147, 'img_size': 60744, 'flags': 256, 'version': '3.0.0+0', 'tlv_off': 61256, 'protected_info_off': 61256, 'protected_tot': 147, 'unprotected_info_off': 61403, 'unprotected_tot': 3389, 'hashed_end': 61403}
+  protected   type 0x0050 len    4 at 0xef50
+  protected   type 0x0060 len   91 at 0xef58
+  protected   type 0x0074 len   16 at 0xefb7
+  protected   type 0x0075 len   16 at 0xefcb
+  unprotected type 0x0010 len   32 at 0xefe3
+  unprotected type 0x0001 len   32 at 0xf007
+  unprotected type 0x0027 len 3309 at 0xf02b
+== up_unsigned.bin
+{'load': 131072, 'hdr_size': 512, 'prot_size': 147, 'img_size': 60744, 'flags': 256, 'version': '3.0.0+0', 'tlv_off': 61256, 'protected_info_off': 61256, 'protected_tot': 147, 'unprotected_info_off': 61403, 'unprotected_tot': 40, 'hashed_end': 61403}
+  protected   type 0x0050 len    4 at 0xef50
+  protected   type 0x0060 len   91 at 0xef58
+  protected   type 0x0074 len   16 at 0xefb7
+  protected   type 0x0075 len   16 at 0xefcb
+  unprotected type 0x0010 len   32 at 0xefe3
+== up_wrongkey.bin
+{'load': 131072, 'hdr_size': 512, 'prot_size': 147, 'img_size': 60744, 'flags': 256, 'version': '3.0.0+0', 'tlv_off': 61256, 'protected_info_off': 61256, 'protected_tot': 147, 'unprotected_info_off': 61403, 'unprotected_tot': 3389, 'hashed_end': 61403}
+  protected   type 0x0050 len    4 at 0xef50
+  protected   type 0x0060 len   91 at 0xef58
+  protected   type 0x0074 len   16 at 0xefb7
+  protected   type 0x0075 len   16 at 0xefcb
+  unprotected type 0x0010 len   32 at 0xefe3
+  unprotected type 0x0001 len   32 at 0xf007
+  unprotected type 0x0027 len 3309 at 0xf02b

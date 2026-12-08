@@ -1,0 +1,58 @@
+{
+ "image": "/home/onxtorlo/secureboot/mcuboot-mldsa-exp/results/2026-12-08_chkup_fullchain/ecdsa_p256/poc/stock/images/up_older.bin",
+ "size": 36783,
+ "stage": "marked",
+ "states_before": {
+  "version": 1,
+  "sequence": 1,
+  "smp_data": "b'\\t\\x00\\x00\\x86\\x00\\x01\\x01\\x00\\xbffimages\\x9f\\xbfdslot\\x00gversione2.0.0dhashX 7\\xbd\\xacz\\x0b}\\xbc[f\\x89\\x98\\xfb\\xf3j\\x01\\x0f\\xb2-K\\x84\\x0b:\\xef\\xe8\\xb1^9f\\xd1|\\xab\\thbootable\\xf5gpending\\xf4iconfirmed\\xf5factive\\xf5ipermanent\\xf4\\xff\\xffksplitStatus\\x00\\xff'",
+  "images": [
+   {
+    "slot": 0,
+    "version": "2.0.0",
+    "image": null,
+    "hash": "b'7\\xbd\\xacz\\x0b}\\xbc[f\\x89\\x98\\xfb\\xf3j\\x01\\x0f\\xb2-K\\x84\\x0b:\\xef\\xe8\\xb1^9f\\xd1|\\xab\\t'",
+    "bootable": true,
+    "pending": false,
+    "confirmed": true,
+    "active": true,
+    "permanent": false
+   }
+  ],
+  "splitStatus": 0
+ },
+ "uploaded": 36783,
+ "states_after": {
+  "version": 1,
+  "sequence": 0,
+  "smp_data": "b'\\x0b\\x00\\x00\\xf4\\x00\\x01\\x00\\x00\\xbffimages\\x9f\\xbfdslot\\x00gversione2.0.0dhashX 7\\xbd\\xacz\\x0b}\\xbc[f\\x89\\x98\\xfb\\xf3j\\x01\\x0f\\xb2-K\\x84\\x0b:\\xef\\xe8\\xb1^9f\\xd1|\\xab\\thbootable\\xf5gpending\\xf4iconfirmed\\xf5factive\\xf5ipermanent\\xf4\\xff\\xbfdslot\\x01gversione1.0.0dhashX \\x1b\\x89\\x06\\x9c/\\x9f\\x91\\x0cC\\xd3\\xb4Jm\\xf9\\xf2\\x1a\\tfoS\\xf0-1\\xb64\\x95\\x82\\x07\\xf4\\xeeS\\x13hbootable\\xf5gpending\\xf5iconfirmed\\xf4factive\\xf4ipermanent\\xf4\\xff\\xffksplitStatus\\x00\\xff'",
+  "images": [
+   {
+    "slot": 0,
+    "version": "2.0.0",
+    "image": null,
+    "hash": "b'7\\xbd\\xacz\\x0b}\\xbc[f\\x89\\x98\\xfb\\xf3j\\x01\\x0f\\xb2-K\\x84\\x0b:\\xef\\xe8\\xb1^9f\\xd1|\\xab\\t'",
+    "bootable": true,
+    "pending": false,
+    "confirmed": true,
+    "active": true,
+    "permanent": false
+   },
+   {
+    "slot": 1,
+    "version": "1.0.0",
+    "image": null,
+    "hash": "b'\\x1b\\x89\\x06\\x9c/\\x9f\\x91\\x0cC\\xd3\\xb4Jm\\xf9\\xf2\\x1a\\tfoS\\xf0-1\\xb64\\x95\\x82\\x07\\xf4\\xeeS\\x13'",
+    "bootable": true,
+    "pending": true,
+    "confirmed": false,
+    "active": false,
+    "permanent": false
+   }
+  ],
+  "splitStatus": 0
+ },
+ "smp_seconds": 7.2,
+ "verdict": "marked",
+ "logs": []
+}

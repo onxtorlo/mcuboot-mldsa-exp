@@ -1,0 +1,146 @@
+Open On-Chip Debugger 0.12.0
+Licensed under GNU GPL v2
+For bug reports, read
+	http://openocd.org/doc/doxygen/bugs.html
+Info : auto-selecting first available session transport "hla_swd". To override use 'transport select <transport>'.
+Info : The selected transport took over low-level target control. The results might differ compared to plain JTAG/SWD
+Info : clock speed 2000 kHz
+Info : STLINK V2J36M26 (API v2) VID:PID 0483:374B
+Info : Target voltage: 2.887346
+Info : [stm32f4x.cpu] Cortex-M4 r0p1 processor detected
+Info : [stm32f4x.cpu] target has 6 breakpoints, 4 watchpoints
+Info : starting gdb server for stm32f4x.cpu on 3333
+Info : Listening on port 3333 for gdb connections
+Info : Unable to match requested speed 2000 kHz, using 1800 kHz
+Info : Unable to match requested speed 2000 kHz, using 1800 kHz
+[stm32f4x.cpu] halted due to debug-request, current mode: Thread 
+xPSR: 0x01000000 pc: 0x0800b764 msp: 0x20016200
+Info : device id = 0x20036419
+Info : flash size = 2048 KiB
+Info : Dual Bank 2048 kiB STM32F42x/43x/469/479 found
+Info : flash size = 512 bytes
+shutdown command invoked
+-- west flash: using runner openocd
+-- runners.openocd: Flashing file: /home/onxtorlo/secureboot/build/boot_mldsa65_secure_all_secure_hwdgp/zephyr/zephyr.hex
+Open On-Chip Debugger 0.12.0-01050-g91bd278a5 (2026-03-25-02:24)
+Licensed under GNU GPL v2
+For bug reports, read
+	http://openocd.org/doc/doxygen/bugs.html
+Info : STLINK V2J36M26 (API v2) VID:PID 0483:374B
+Info : Target voltage: 2.887346
+Info : Unable to match requested speed 2000 kHz, using 1800 kHz
+Info : Unable to match requested speed 2000 kHz, using 1800 kHz
+Info : clock speed 1800 kHz
+Info : stlink_dap_op_connect(connect)
+Info : SWD DPIDR 0x2ba01477
+Info : [STM32F429ZITx.cpu] Cortex-M4 r0p1 processor detected
+Info : [STM32F429ZITx.cpu] target has 6 breakpoints, 4 watchpoints
+Info : starting gdb server for STM32F429ZITx.cpu on 3333
+Info : Listening on port 3333 for gdb connections
+    TargetName         Type       Endian TapName            State       
+--  ------------------ ---------- ------ ------------------ ------------
+ 0* STM32F429ZITx.cpu  cortex_m   little STM32F429ZITx.cpu  halted
+
+Info : Unable to match requested speed 2000 kHz, using 1800 kHz
+Info : Unable to match requested speed 2000 kHz, using 1800 kHz
+[STM32F429ZITx.cpu] halted due to debug-request, current mode: Thread 
+xPSR: 0x01000000 pc: 0xfffffffe msp: 0xfffffffc
+Info : Unable to match requested speed 8000 kHz, using 4000 kHz
+Info : Unable to match requested speed 8000 kHz, using 4000 kHz
+Info : device id = 0x20036419
+Info : flash size = 2048 KiB
+Info : Dual Bank 2048 kiB STM32F42x/43x/469/479 found
+Info : Padding image section 0 at 0x08011d64 with 28 bytes
+auto erase enabled
+wrote 131072 bytes from file /home/onxtorlo/secureboot/build/boot_mldsa65_secure_all_secure_hwdgp/zephyr/zephyr.hex in 3.477186s (36.811 KiB/s)
+
+Info : Unable to match requested speed 2000 kHz, using 1800 kHz
+Info : Unable to match requested speed 2000 kHz, using 1800 kHz
+shutdown command invoked
+Open On-Chip Debugger 0.12.0
+Licensed under GNU GPL v2
+For bug reports, read
+	http://openocd.org/doc/doxygen/bugs.html
+Info : auto-selecting first available session transport "hla_swd". To override use 'transport select <transport>'.
+Info : The selected transport took over low-level target control. The results might differ compared to plain JTAG/SWD
+Info : clock speed 2000 kHz
+Info : STLINK V2J36M26 (API v2) VID:PID 0483:374B
+Info : Target voltage: 2.887346
+Info : [stm32f4x.cpu] Cortex-M4 r0p1 processor detected
+Info : [stm32f4x.cpu] target has 6 breakpoints, 4 watchpoints
+Info : starting gdb server for stm32f4x.cpu on 3333
+Info : Listening on port 3333 for gdb connections
+Info : Unable to match requested speed 2000 kHz, using 1800 kHz
+Info : Unable to match requested speed 2000 kHz, using 1800 kHz
+[stm32f4x.cpu] halted due to debug-request, current mode: Thread 
+xPSR: 0x01000000 pc: 0x0800b764 msp: 0x20016200
+Info : Unable to match requested speed 2000 kHz, using 1800 kHz
+Info : Unable to match requested speed 2000 kHz, using 1800 kHz
+[stm32f4x.cpu] halted due to debug-request, current mode: Thread 
+xPSR: 0x01000000 pc: 0x0800b764 msp: 0x20016200
+Info : Unable to match requested speed 8000 kHz, using 4000 kHz
+Info : Unable to match requested speed 8000 kHz, using 4000 kHz
+** Programming Started **
+Info : device id = 0x20036419
+Info : flash size = 2048 KiB
+Info : Dual Bank 2048 kiB STM32F42x/43x/469/479 found
+** Programming Finished **
+** Verify Started **
+** Verified OK **
+Info : Unable to match requested speed 2000 kHz, using 1800 kHz
+Info : Unable to match requested speed 2000 kHz, using 1800 kHz
+shutdown command invoked
+--- first boot
+ooting MCUboot e0e92c72472a ***
+*** Using Zephyr OS build dccb09599635 ***
+I: Starting bootloader
+I: Primary image: magic=unset, swap_type=0x1, copy_done=0x3, image_ok=0x3
+I: Scratch: magic=unset, swap_type=0x1, copy_done=0x3, image_ok=0x3
+I: Boot source: primary slot
+I: Image index: 0, Swap type: none
+E: Unable to find bootable image
+*** Booting MCUboot e0e92c72472a ***
+*** Using Zephyr OS build dccb09599635 ***
+I: Starting bootloader
+I: Primary image: magic=unset, swap_type=0x1, copy_done=0x3, image_ok=0x3
+I: Scratch: magic=unset, swap_type=0x1, copy_done=0x3, image_ok=0x3
+I: Boot source: primary slot
+I: Image index: 0, Swap type: none
+I: NV counter: image 0 security counter 0 -> 5
+I: Bootloader chainload address offset: 0x20000
+I: Image version: v2.0.0
+I: Jumping to the first image slot
+*** Booting Zephyr OS build dccb09599635 ***
+[v2] Hello World! stm32f429i_disc1/stm32f429xx
+[v2] image 2.0.0+0 confirmed=1
+{"image": "/home/onxtorlo/secureboot/mcuboot-mldsa-exp/results/2026-12-08_chkup_fullchain/mldsa65/poc/allowperm/images/up_selftest_fail.bin", "size": 64524, "stage": "reset", "states_before": {"version": 1, "sequence": 1, "smp_data": "b'\\t\\x00\\x00\\x86\\x00\\x01\\x01\\x00\\xbffimages\\x9f\\xbfdslot\\x00gversione2.0.0dhashX \\xe0\\n\\x13O\\x8c\\x16:\\xa9A\\xdf\\x82b\\xe9\\x8e\\xba\\x04$\\x02\\x9f\\x1a\\xeeUV@\\xe800\\xec_A\\x93\\xdchbootable\\xf5gpending\\xf4iconfirmed\\xf5factive\\xf5ipermanent\\xf4\\xff\\xffksplitStatus\\x00\\xff'", "images": [{"slot": 0, "version": "2.0.0", "image": null, "hash": "b'\\xe0\\n\\x13O\\x8c\\x16:\\xa9A\\xdf\\x82b\\xe9\\x8e\\xba\\x04$\\x02\\x9f\\x1a\\xeeUV@\\xe800\\xec_A\\x93\\xdc'", "bootable": true, "pending": false, "confirmed": true, "active": true, "permanent": false}], "splitStatus": 0}, "uploaded": 64524, "states_after": {"version": 1, "sequence": 190, "smp_data": "b'\\x0b\\x00\\x00\\xf4\\x00\\x01\\xbe\\x00\\xbffimages\\x9f\\xbfdslot\\x00gversione2.0.0dhashX \\xe0\\n\\x13O\\x8c\\x16:\\xa9A\\xdf\\x82b\\xe9\\x8e\\xba\\x04$\\x02\\x9f\\x1a\\xeeUV@\\xe800\\xec_A\\x93\\xdchbootable\\xf5gpending\\xf4iconfirmed\\xf5factive\\xf5ipermanent\\xf4\\xff\\xbfdslot\\x01gversione3.0.0dhashX \\xcfg>\\x81rP\\xb7[P\\x8a\\x10Pg\\x88\\xf8tNfR++\\x93~\\xd0\\r\\xc3CS\\x1di\\xf3\\x93hbootable\\xf5gpending\\xf5iconfirmed\\xf4factive\\xf4ipermanent\\xf5\\xff\\xffksplitStatus\\x00\\xff'", "images": [{"slot": 0, "version": "2.0.0", "image": null, "hash": "b'\\xe0\\n\\x13O\\x8c\\x16:\\xa9A\\xdf\\x82b\\xe9\\x8e\\xba\\x04$\\x02\\x9f\\x1a\\xeeUV@\\xe800\\xec_A\\x93\\xdc'", "bootable": true, "pending": false, "confirmed": true, "active": true, "permanent": false}, {"slot": 1, "version": "3.0.0", "image": null, "hash": "b'\\xcfg>\\x81rP\\xb7[P\\x8a\\x10Pg\\x88\\xf8tNfR++\\x93~\\xd0\\r\\xc3CS\\x1di\\xf3\\x93'", "bootable": true, "pending": true, "confirmed": false, "active": false, "permanent": true}], "splitStatus": 0}, "reset": "ok", "smp_seconds": 12.7, "boot_tags": ["v4", "v4"], "verdict": "accepted"}
+--- boot 1
+*** Booting MCUboot e0e92c72472a ***
+*** Using Zephyr OS build dccb09599635 ***
+I: Starting bootloader
+I: Primary image: magic=unset, swap_type=0x1, copy_done=0x3, image_ok=0x3
+I: Scratch: magic=unset, swap_type=0x1, copy_done=0x3, image_ok=0x3
+I: Boot source: primary slot
+I: Image index: 0, Swap type: perm
+I: Starting swap using scratch algorithm.
+I: NV counter: image 0 security counter 5 -> 6
+I: Bootloader chainload address offset: 0x20000
+I: Image version: v3.0.0
+I: Jumping to the first image slot
+*** Booting Zephyr OS build dccb09599635 ***
+[v4] Hello World! stm32f429i_disc1/stm32f429xx
+[v4] image 3.0.0+0 confirmed=1
+--- boot 2
+** Booting MCUboot e0e92c72472a ***
+*** Using Zephyr OS build dccb09599635 ***
+I: Starting bootloader
+I: Primary image: magic=good, swap_type=0x3, copy_done=0x1, image_ok=0x1
+I: Scratch: magic=unset, swap_type=0x1, copy_done=0x3, image_ok=0x3
+I: Boot source: none
+I: Image index: 0, Swap type: none
+I: Bootloader chainload address offset: 0x20000
+I: Image version: v3.0.0
+I: Jumping to the first image slot
+*** Booting Zephyr OS build dccb09599635 ***
+[v4] Hello World! stm32f429i_disc1/stm32f429xx
+[v4] image 3.0.0+0 confirmed=1

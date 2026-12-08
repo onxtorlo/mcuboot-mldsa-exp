@@ -1,0 +1,17 @@
+--- base state kept from the previous case (attack refused)
+{"image": "/home/onxtorlo/secureboot/mcuboot-mldsa-exp/results/2026-12-08_chkup_fullchain/mldsa65/poc/nouuid_noprecheck/images/up_rehash.bin", "size": 63884, "stage": "reset", "states_before": {"version": 1, "sequence": 1, "smp_data": "b'\\t\\x00\\x00\\x86\\x00\\x01\\x01\\x00\\xbffimages\\x9f\\xbfdslot\\x00gversione2.0.0dhashX \\xc247\\xce\\xf4X\\xae\\x05\\xa6\\x8cl{\\x9b\\r\\x1c\\xf5\\x7f\\x93%\\xa4Y\\r(\\xe1$\\xb0\\x929^T.ehbootable\\xf5gpending\\xf4iconfirmed\\xf5factive\\xf5ipermanent\\xf4\\xff\\xffksplitStatus\\x00\\xff'", "images": [{"slot": 0, "version": "2.0.0", "image": null, "hash": "b'\\xc247\\xce\\xf4X\\xae\\x05\\xa6\\x8cl{\\x9b\\r\\x1c\\xf5\\x7f\\x93%\\xa4Y\\r(\\xe1$\\xb0\\x929^T.e'", "bootable": true, "pending": false, "confirmed": true, "active": true, "permanent": false}], "splitStatus": 0}, "uploaded": 63884, "states_after": {"version": 1, "sequence": 185, "smp_data": "b'\\x0b\\x00\\x00\\xf4\\x00\\x01\\xb9\\x00\\xbffimages\\x9f\\xbfdslot\\x00gversione2.0.0dhashX \\xc247\\xce\\xf4X\\xae\\x05\\xa6\\x8cl{\\x9b\\r\\x1c\\xf5\\x7f\\x93%\\xa4Y\\r(\\xe1$\\xb0\\x929^T.ehbootable\\xf5gpending\\xf4iconfirmed\\xf5factive\\xf5ipermanent\\xf4\\xff\\xbfdslot\\x01gversione3.0.0dhashX \\x8eI4\\xe3~@\\xdd.\\xac\\x17\\xd9\\x9cfVy\\xdb\\x07\\r\\xbfv\\xe3\\x10\\x8e\\xe6\\rGE\\x8e6{\\t\\x1chbootable\\xf5gpending\\xf5iconfirmed\\xf4factive\\xf4ipermanent\\xf4\\xff\\xffksplitStatus\\x00\\xff'", "images": [{"slot": 0, "version": "2.0.0", "image": null, "hash": "b'\\xc247\\xce\\xf4X\\xae\\x05\\xa6\\x8cl{\\x9b\\r\\x1c\\xf5\\x7f\\x93%\\xa4Y\\r(\\xe1$\\xb0\\x929^T.e'", "bootable": true, "pending": false, "confirmed": true, "active": true, "permanent": false}, {"slot": 1, "version": "3.0.0", "image": null, "hash": "b'\\x8eI4\\xe3~@\\xdd.\\xac\\x17\\xd9\\x9cfVy\\xdb\\x07\\r\\xbfv\\xe3\\x10\\x8e\\xe6\\rGE\\x8e6{\\t\\x1c'", "bootable": true, "pending": true, "confirmed": false, "active": false, "permanent": false}], "splitStatus": 0}, "reset": "ok", "smp_seconds": 12.7, "boot_tags": ["v2"], "verdict": "boot_reject"}
+--- boot 1
+*** Booting MCUboot e0e92c72472a ***
+*** Using Zephyr OS build dccb09599635 ***
+I: Starting bootloader
+I: Primary image: magic=unset, swap_type=0x1, copy_done=0x3, image_ok=0x3
+I: Scratch: magic=unset, swap_type=0x1, copy_done=0x3, image_ok=0x3
+I: Boot source: primary slot
+I: Image index: 0, Swap type: test
+E: Image in the secondary slot is not valid!
+I: Bootloader chainload address offset: 0x20000
+I: Image version: v2.0.0
+I: Jumping to the first image slot
+*** Booting Zephyr OS build dccb09599635 ***
+[v2] Hello World! stm32f429i_disc1/stm32f429xx
+[v2] image 2.0.0+0 confirmed=1

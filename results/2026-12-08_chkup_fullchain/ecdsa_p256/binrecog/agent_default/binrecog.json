@@ -1,0 +1,500 @@
+{
+ "summary": {
+  "target": "/home/onxtorlo/secureboot/build/fota_v2_secure/zephyr/zephyr.elf",
+  "corpus": "/home/onxtorlo/secureboot/build/fota_v2_stock/zephyr/zephyr.elf",
+  "target_functions": 506,
+  "corpus_functions_found": 9,
+  "evaluated": 9,
+  "top1_feature": 4,
+  "top5_feature": 6,
+  "dfg_confirmed_correct": 0,
+  "dfg_confirmed_wrong": 0,
+  "seconds_load": 5.1,
+  "seconds_total": 5.2
+ },
+ "rows": [
+  {
+   "function": "img_mgmt_upload",
+   "in_corpus": true,
+   "in_target": true,
+   "target_addr": "0x8024b48",
+   "top1_feature_match": false,
+   "in_top5": true,
+   "recognised": null,
+   "recognised_correct": false,
+   "candidates": [
+    {
+     "rank": 1,
+     "addr": "0x802086d",
+     "truth": "upload_check",
+     "rdist": 0.2527,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 2,
+     "addr": "0x8024b49",
+     "truth": "img_mgmt_upload",
+     "rdist": 0.2698,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 3,
+     "addr": "0x8024141",
+     "truth": "img_mgmt_state_encode_slot.isra.0",
+     "rdist": 0.3042,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 4,
+     "addr": "0x8024a8d",
+     "truth": "img_mgmt_erase",
+     "rdist": 0.3105,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 5,
+     "addr": "0x80260f9",
+     "truth": "stm32_clock_control_get_subsys_rate",
+     "rdist": 0.32,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    }
+   ]
+  },
+  {
+   "function": "img_mgmt_upload_inspect",
+   "in_corpus": true,
+   "in_target": true,
+   "target_addr": "0x8023f28",
+   "top1_feature_match": true,
+   "in_top5": true,
+   "recognised": null,
+   "recognised_correct": false,
+   "candidates": [
+    {
+     "rank": 1,
+     "addr": "0x8023f29",
+     "truth": "img_mgmt_upload_inspect",
+     "rdist": 0.0975,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 2,
+     "addr": "0x8024141",
+     "truth": "img_mgmt_state_encode_slot.isra.0",
+     "rdist": 0.1762,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 3,
+     "addr": "0x802449d",
+     "truth": "img_mgmt_set_next_boot_slot",
+     "rdist": 0.2288,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 4,
+     "addr": "0x80254c5",
+     "truth": "mcumgr_serial_process_frag",
+     "rdist": 0.2708,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 5,
+     "addr": "0x8023e69",
+     "truth": "img_mgmt_erase_image_data",
+     "rdist": 0.2804,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    }
+   ]
+  },
+  {
+   "function": "img_mgmt_vercmp",
+   "in_corpus": true,
+   "in_target": true,
+   "target_addr": "0x8023cf8",
+   "top1_feature_match": false,
+   "in_top5": true,
+   "recognised": null,
+   "recognised_correct": false,
+   "candidates": [
+    {
+     "rank": 1,
+     "addr": "0x8029335",
+     "truth": "zcbor_header_len",
+     "rdist": 0.2457,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 2,
+     "addr": "0x802a161",
+     "truth": "do_device_init",
+     "rdist": 0.247,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 3,
+     "addr": "0x8028a91",
+     "truth": "boot_magic_compatible_check",
+     "rdist": 0.2601,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 4,
+     "addr": "0x8023cf9",
+     "truth": "img_mgmt_vercmp",
+     "rdist": 0.2629,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 5,
+     "addr": "0x8022795",
+     "truth": "z_prep_c",
+     "rdist": 0.2708,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    }
+   ]
+  },
+  {
+   "function": "img_mgmt_state_write",
+   "in_corpus": true,
+   "in_target": true,
+   "target_addr": "0x80245a4",
+   "top1_feature_match": true,
+   "in_top5": true,
+   "recognised": null,
+   "recognised_correct": false,
+   "candidates": [
+    {
+     "rank": 1,
+     "addr": "0x80245a5",
+     "truth": "img_mgmt_state_write",
+     "rdist": 0.0754,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 2,
+     "addr": "0x80284a1",
+     "truth": "uart_stm32_init",
+     "rdist": 0.2227,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 3,
+     "addr": "0x8024a8d",
+     "truth": "img_mgmt_erase",
+     "rdist": 0.2502,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 4,
+     "addr": "0x8026d81",
+     "truth": "stm32_rng_isr",
+     "rdist": 0.2665,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 5,
+     "addr": "0x8023e69",
+     "truth": "img_mgmt_erase_image_data",
+     "rdist": 0.2704,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    }
+   ]
+  },
+  {
+   "function": "flash_img_check",
+   "in_corpus": false,
+   "in_target": true
+  },
+  {
+   "function": "flash_img_buffered_write",
+   "in_corpus": true,
+   "in_target": true,
+   "target_addr": "0x8021be0",
+   "top1_feature_match": false,
+   "in_top5": false,
+   "recognised": null,
+   "recognised_correct": false,
+   "candidates": [
+    {
+     "rank": 1,
+     "addr": "0x8020a59",
+     "truth": "upload_check_init",
+     "rdist": 0.1228,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 2,
+     "addr": "0x802b2bd",
+     "truth": "k_work_queue_init",
+     "rdist": 0.1228,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 3,
+     "addr": "0x8025451",
+     "truth": "mcumgr_serial_free_rx_ctxt",
+     "rdist": 0.1239,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 4,
+     "addr": "0x8022f99",
+     "truth": "z_impl_zephyr_fputc",
+     "rdist": 0.1289,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 5,
+     "addr": "0x8028c59",
+     "truth": "boot_write_trailer_flag",
+     "rdist": 0.1289,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    }
+   ]
+  },
+  {
+   "function": "running_security_counter",
+   "in_corpus": false,
+   "in_target": true
+  },
+  {
+   "function": "upload_check",
+   "in_corpus": false,
+   "in_target": true
+  },
+  {
+   "function": "boot_set_next",
+   "in_corpus": true,
+   "in_target": true,
+   "target_addr": "0x8028f1c",
+   "top1_feature_match": true,
+   "in_top5": true,
+   "recognised": null,
+   "recognised_correct": false,
+   "candidates": [
+    {
+     "rank": 1,
+     "addr": "0x8028f1d",
+     "truth": "boot_set_next",
+     "rdist": 0.1144,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 2,
+     "addr": "0x8023d4d",
+     "truth": "img_mgmt_erase_slot",
+     "rdist": 0.2379,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 3,
+     "addr": "0x80236f5",
+     "truth": "smp_add_cmd_err",
+     "rdist": 0.2435,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 4,
+     "addr": "0x8029d4d",
+     "truth": "str_encode",
+     "rdist": 0.2439,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 5,
+     "addr": "0x80207cd",
+     "truth": "running_security_counter",
+     "rdist": 0.2504,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    }
+   ]
+  },
+  {
+   "function": "boot_write_img_confirmed",
+   "in_corpus": true,
+   "in_target": true,
+   "target_addr": "0x802585c",
+   "top1_feature_match": false,
+   "in_top5": false,
+   "recognised": null,
+   "recognised_correct": false,
+   "candidates": [
+    {
+     "rank": 1,
+     "addr": "0x802526d",
+     "truth": "smp_transport_init",
+     "rdist": 0.1189,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 2,
+     "addr": "0x8021be1",
+     "truth": "flash_img_buffered_write",
+     "rdist": 0.1322,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 3,
+     "addr": "0x80252b5",
+     "truth": "smp_rx_req",
+     "rdist": 0.1453,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 4,
+     "addr": "0x8029895",
+     "truth": "zcbor_tstr_decode",
+     "rdist": 0.1508,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 5,
+     "addr": "0x802c109",
+     "truth": "z_sched_wait",
+     "rdist": 0.1553,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    }
+   ]
+  },
+  {
+   "function": "os_mgmt_reset",
+   "in_corpus": true,
+   "in_target": true,
+   "target_addr": "0x8024ff4",
+   "top1_feature_match": false,
+   "in_top5": false,
+   "recognised": null,
+   "recognised_correct": false,
+   "candidates": [
+    {
+     "rank": 1,
+     "addr": "0x802246d",
+     "truth": "z_arm_bus_fault",
+     "rdist": 0.077,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 2,
+     "addr": "0x8025031",
+     "truth": "os_mgmt_reset_work_handler",
+     "rdist": 0.1064,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 3,
+     "addr": "0x80228d7",
+     "truth": "?",
+     "rdist": 0.1075,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 4,
+     "addr": "0x8021f25",
+     "truth": "z_arm_nmi",
+     "rdist": 0.1105,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 5,
+     "addr": "0x8022f85",
+     "truth": "__assert_no_args",
+     "rdist": 0.153,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    }
+   ]
+  },
+  {
+   "function": "sys_reboot",
+   "in_corpus": true,
+   "in_target": true,
+   "target_addr": "0x80210a4",
+   "top1_feature_match": true,
+   "in_top5": true,
+   "recognised": null,
+   "recognised_correct": false,
+   "candidates": [
+    {
+     "rank": 1,
+     "addr": "0x80210a5",
+     "truth": "sys_reboot",
+     "rdist": 0.0498,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 2,
+     "addr": "0x802303d",
+     "truth": "abort",
+     "rdist": 0.1216,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 3,
+     "addr": "0x80228a9",
+     "truth": "arch_switch_to_main_thread",
+     "rdist": 0.1261,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 4,
+     "addr": "0x802246d",
+     "truth": "z_arm_bus_fault",
+     "rdist": 0.1575,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 5,
+     "addr": "0x8021065",
+     "truth": "z_thread_entry",
+     "rdist": 0.176,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    }
+   ]
+  }
+ ]
+}

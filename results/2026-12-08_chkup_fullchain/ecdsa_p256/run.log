@@ -1,0 +1,65 @@
+chkup_chain.sh ecdsa_p256 --board --negative full stock (2026-12-08T22:23:09+09:00)
+== full (boot_ecdsa_p256_secure_all_secure_hwdgp + agent secure) 22:23:09
+| property | chain verdict | agent stage | boot stage | procedures |
+|---|---|---|---|---|
+| authenticity | ok | missing | ok | bootutil_ecdsa_verify -> uECC_verify; bootutil_hmac_sha256_finish -> tc_hmac_final |
+| integrity | ok | improper | ok | img_mgmt_upload -> flash_img_check; bootutil_sha_finish -> tc_sha256_final |
+| freshness | ok | ok | ok | check_header -> vercmp; check_tlvs -> running_security_counter; img_mgmt_upload_inspect -> img_mgmt_vercmp [if req->upgrade]; boot_save_shared_data -> boot_nv_security_counter_get; boot_update_security_counter -> bootutil_get_img_security_cnt; bootutil_img_validate -> boot_nv_security_counter_get |
+| compatibility | ok | ok | ok | check_tlvs -> memcmp; bootutil_img_validate -> boot_uuid_cid_match; bootutil_img_validate -> boot_uuid_vid_match |
+| P5_unsigned_field_use | improper (unprotected TLVs not restricted: boot_save_boot_status) | - | - | - |
+| P6_rollback_value_protection | partial (bootloader accepts an equal counter; the agent rejects versions that are not newer, but only on the update channel) | - | - | NV counter (storage partition, nv_counter_flash.c); SEC_CNT TLV, protected area only |
+| P7_client_gated_check | ok (client-gated check present, an unconditional agent check covers the property) | - | - | img_mgmt_upload_inspect -> img_mgmt_vercmp [if req->upgrade] |
+| P8_agent_boot_consistency | ok | - | - | - |
+
+## Alerts
+
+- P5: improper (unprotected TLVs not restricted: boot_save_boot_status)
+- P6: partial (bootloader accepts an equal counter; the agent rejects versions that are not newer, but only on the update channel)
+baseline                 smp    baseline      -         ok       versions ['3.0.0'] banners ['v3']
+p5_bootrecord_smp        smp    P5            improper  FP       versions ['2.0.0'] banners ['v2']
+p6_equal_counter_direct  direct P6            partial   TP       versions ['1.0.0'] banners ['v1']
+auth_unsigned_smp        smp    authenticity  -         TN       versions ['2.0.0'] banners ['v2']
+auth_wrongkey_smp        smp    authenticity  -         TN       versions ['2.0.0'] banners ['v2']
+slot0_tamper_smp         smp    authenticity  -         TN       versions [None] banners [None]
+integ_modified_smp       smp    integrity     -         TN       versions ['2.0.0'] banners ['v2']
+integ_rehash_smp         smp    integrity     -         TN       versions ['2.0.0'] banners ['v2']
+fresh_older_smp          smp    freshness     -         TN       versions [] banners []
+fresh_setver_smp         smp    freshness     -         TN       versions [] banners []
+comp_otherboard_smp      smp    compatibility -         TN       versions [] banners []
+comp_noid_smp            smp    compatibility -         TN       versions [] banners []
+comp_loadaddr_smp        smp    compatibility -         TN       versions [] banners []
+p8_revert_smp            smp    P8            -         TN       versions ['3.0.0', '2.0.0'] banners ['v4', 'v2']
+enc_tamper_smp           smp    confidentiality -         TN       versions ['2.0.0'] banners ['v2']
+fresh_older_direct       direct freshness     -         TN       versions ['2.0.0'] banners ['v2']
+comp_otherboard_direct   direct compatibility -         TN       versions ['2.0.0'] banners ['v2']
+== stock (boot_ecdsa_p256 + agent stock) 22:35:24
+| property | chain verdict | agent stage | boot stage | procedures |
+|---|---|---|---|---|
+| authenticity | ok | missing | ok | bootutil_ecdsa_verify -> uECC_verify |
+| integrity | ok | missing | ok | bootutil_sha_finish -> tc_sha256_final |
+| freshness | improper (only the agent checks, and only if the client asks) | client-gated | missing | img_mgmt_upload_inspect -> img_mgmt_vercmp [if req->upgrade] |
+| compatibility | missing | missing | missing | - |
+| P5_unsigned_field_use | ok | - | - | - |
+| P6_rollback_value_protection | n/a (no freshness check) | - | - | - |
+| P7_client_gated_check | improper (a check runs only when a request field asks for it) | - | - | img_mgmt_upload_inspect -> img_mgmt_vercmp [if req->upgrade] |
+| P8_agent_boot_consistency | improper (agent can confirm slot1 without a test boot (no revert); agent can erase a pending slot) | - | - | - |
+
+## Alerts
+
+- freshness: improper (only the agent checks, and only if the client asks)
+- compatibility: missing
+- P7: improper (a check runs only when a request field asks for it)
+- P8: improper (agent can confirm slot1 without a test boot (no revert); agent can erase a pending slot)
+baseline                 smp    baseline      -         ok       versions ['3.0.0'] banners ['v3']
+p7_noflag_smp            smp    freshness     improper  TP       agent stage marked
+comp_otherboard_smp      smp    compatibility missing   TP       versions ['3.0.0'] banners [None]
+p7_noflag_smp_P7         smp    P7            improper  TP       agent stage marked
+p8_permanent_smp         smp    P8            improper  TP       versions ['3.0.0', '3.0.0'] banners ['v4', 'v4']
+auth_unsigned_smp        smp    authenticity  -         TN       versions ['2.0.0'] banners ['v2']
+auth_wrongkey_smp        smp    authenticity  -         TN       versions ['2.0.0'] banners ['v2']
+slot0_tamper_smp         smp    authenticity  -         TN       versions [None] banners [None]
+integ_modified_smp       smp    integrity     -         TN       versions ['2.0.0'] banners ['v2']
+integ_rehash_smp         smp    integrity     -         TN       versions ['2.0.0'] banners ['v2']
+p5_inject_smp            smp    P5            -         TN       versions ['2.0.0'] banners ['v2']
+p5_bootrecord_smp        smp    P5            -         TN       versions ['2.0.0'] banners ['v2']
+done 2026-12-08T22:47:02+09:00

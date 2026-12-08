@@ -1,0 +1,1125 @@
+diff --git a/boot/bootutil/include/bootutil/crypto/rsa.h b/boot/bootutil/include/bootutil/crypto/rsa.h
+index 3bc2af73..cc3591a9 100644
+--- a/boot/bootutil/include/bootutil/crypto/rsa.h
++++ b/boot/bootutil/include/bootutil/crypto/rsa.h
+@@ -239,6 +239,16 @@ bootutil_rsa_parse_private_key(bootutil_rsa_context *ctx, uint8_t **p, uint8_t *
+     if (mbedtls_asn1_get_int(p, end, &ctx->MBEDTLS_CONTEXT_MEMBER(ver)) != 0) {
+         return -3;
+     }
++#else
++    /* The struct has no "ver" any more, but the DER still starts with the version
++     * INTEGER: read and drop it, otherwise N/E/D/P/Q are read one field off. */
++    {
++        int ver;
++
++        if (mbedtls_asn1_get_int(p, end, &ver) != 0 || ver != 0) {
++            return -3;
++        }
++    }
+ #endif /* !TF_PSA_CRYPTO_VERSION_NUMBER */
+ 
+     /* Non-optional fields. */
+diff --git a/boot/bootutil/include/bootutil/enc_key_public.h b/boot/bootutil/include/bootutil/enc_key_public.h
+index 4582dfcf..9d0d29ab 100644
+--- a/boot/bootutil/include/bootutil/enc_key_public.h
++++ b/boot/bootutil/include/bootutil/enc_key_public.h
+@@ -96,6 +96,21 @@ extern "C" {
+ #   else
+ #       define BOOT_ENC_TLV     IMAGE_TLV_ENC_X25519_SHA512
+ #   endif
++#elif defined(MCUBOOT_ENCRYPT_MLKEM)
++/* ML-KEM key encapsulation in the ECIES layout: the "public key" element is
++ * the KEM ciphertext, the private key is the 64-byte FIPS 203 seed (d || z). */
++#   if defined(MCUBOOT_HMAC_SHA512)
++#       error "ML-KEM key exchange uses HMAC-SHA256"
++#   endif
++#   if MCUBOOT_ENCRYPT_MLKEM_LEVEL == 1024
++#       define EC_PUBK_LEN     (1568)
++#       define BOOT_ENC_TLV    IMAGE_TLV_ENC_MLKEM1024
++#   else
++#       define EC_PUBK_LEN     (1088)
++#       define BOOT_ENC_TLV    IMAGE_TLV_ENC_MLKEM768
++#   endif
++#   define EC_PRIVK_LEN        (64)
++#   define EC_SHARED_LEN       (32)
+ #elif defined(MCUBOOT_ENCRYPT_KW)
+ #   define BOOT_ENC_TLV_SIZE   (BOOT_ENC_KEY_SIZE + 8)
+ #   define BOOT_ENC_TLV        IMAGE_TLV_ENC_KW
+diff --git a/boot/bootutil/include/bootutil/image.h b/boot/bootutil/include/bootutil/image.h
+index 2d74ffb9..cb099380 100644
+--- a/boot/bootutil/include/bootutil/image.h
++++ b/boot/bootutil/include/bootutil/image.h
+@@ -119,6 +119,8 @@ extern "C" {
+ #define IMAGE_TLV_ENC_X25519_SHA512 0x34    /* Key exchange using ECIES-X25519 and SHA512 for MAC
+                                              * tag and HKDF in key derivation process
+                                              */
++#define IMAGE_TLV_ENC_MLKEM768      0x35    /* Key encapsulated with ML-KEM-768 (FIPS 203) */
++#define IMAGE_TLV_ENC_MLKEM1024     0x36    /* Key encapsulated with ML-KEM-1024 (FIPS 203) */
+ #define IMAGE_TLV_DEPENDENCY        0x40    /* Image depends on other image */
+ #define IMAGE_TLV_SEC_CNT           0x50    /* security counter */
+ #define IMAGE_TLV_BOOT_RECORD       0x60    /* measured boot record */
+diff --git a/boot/bootutil/src/boot_record.c b/boot/bootutil/src/boot_record.c
+index 576c8f90..83cfeff2 100644
+--- a/boot/bootutil/src/boot_record.c
++++ b/boot/bootutil/src/boot_record.c
+@@ -247,6 +247,7 @@ int boot_save_shared_data(const struct image_header *hdr, const struct flash_are
+     uint8_t image = 0;
+ #ifdef MCUBOOT_HW_ROLLBACK_PROT
+     uint32_t security_cnt;
++    fih_int fih_security_cnt;
+     FIH_DECLARE(fih_rc, FIH_FAILURE);
+ #endif
+ #endif
+@@ -358,11 +359,13 @@ int boot_save_shared_data(const struct image_header *hdr, const struct flash_are
+ #if !defined(MCUBOOT_SINGLE_APPLICATION_SLOT) && defined(MCUBOOT_HW_ROLLBACK_PROT)
+     image = 0;
+     while (image < BOOT_IMAGE_NUMBER && !rc) {
+-        FIH_CALL(boot_nv_security_counter_get, fih_rc, image, &security_cnt);
++        FIH_CALL(boot_nv_security_counter_get, fih_rc, image, &fih_security_cnt);
+         if (FIH_NOT_EQ(fih_rc, FIH_SUCCESS)) {
+             /* Some platforms support only a single security counter. */
++            ++image;
+             continue;
+         }
++        security_cnt = (uint32_t)fih_int_decode(fih_security_cnt);
+ 
+         rc = boot_add_data_to_shared_area(TLV_MAJOR_BLINFO,
+                                           BLINFO_SECURITY_COUNTER_IMAGE_0 + image,
+diff --git a/boot/bootutil/src/encrypted.c b/boot/bootutil/src/encrypted.c
+index 9f86bb45..65712d4e 100644
+--- a/boot/bootutil/src/encrypted.c
++++ b/boot/bootutil/src/encrypted.c
+@@ -37,6 +37,21 @@
+ #include "mbedtls/oid.h"
+ #include "mbedtls/asn1.h"
+ #endif
++
++#if defined(MCUBOOT_ENCRYPT_MLKEM)
++#include "bootutil/crypto/sha.h"
++#include "bootutil/crypto/hmac_sha256.h"
++#include "bootutil/crypto/aes_ctr.h"
++#include <mlkem_native.h>
++#if MCUBOOT_ENCRYPT_MLKEM_LEVEL != MLK_CONFIG_PARAMETER_SET
++#error "MCUboot and mlkem-native are built for different ML-KEM parameter sets"
++#endif
++/* mlkem-native is built with MLK_CONFIG_NAMESPACE_PREFIX (boot/zephyr/CMakeLists.txt) */
++#define MLKEM_CONCAT_(a, b) a##_##b
++#define MLKEM_CONCAT(a, b)  MLKEM_CONCAT_(a, b)
++#define mlkem_keypair_derand MLKEM_CONCAT(MLK_CONFIG_NAMESPACE_PREFIX, keypair_derand)
++#define mlkem_dec            MLKEM_CONCAT(MLK_CONFIG_NAMESPACE_PREFIX, dec)
++#endif
+ #endif
+ 
+ #include "bootutil/image.h"
+@@ -51,7 +66,8 @@ BOOT_LOG_MODULE_DECLARE(mcuboot);
+ 
+ /* NOUP Fixme:  */
+ #if !defined(CONFIG_BOOT_ED25519_PSA) && !defined(CONFIG_BOOT_ECDSA_PSA)
+-#if defined(MCUBOOT_ENCRYPT_EC256) || defined(MCUBOOT_ENCRYPT_X25519)
++#if defined(MCUBOOT_ENCRYPT_EC256) || defined(MCUBOOT_ENCRYPT_X25519) || \
++    defined(MCUBOOT_ENCRYPT_MLKEM)
+ #if defined(_compare)
+ static inline int bootutil_constant_time_compare(const uint8_t *a, const uint8_t *b, size_t size)
+ {
+@@ -226,7 +242,8 @@ parse_priv_enckey(uint8_t **p, uint8_t *end, uint8_t *private_key)
+ }
+ #endif /* defined(MCUBOOT_ENCRYPT_X25519) */
+ 
+-#if defined(MCUBOOT_ENCRYPT_EC256) || defined(MCUBOOT_ENCRYPT_X25519)
++#if defined(MCUBOOT_ENCRYPT_EC256) || defined(MCUBOOT_ENCRYPT_X25519) || \
++    defined(MCUBOOT_ENCRYPT_MLKEM)
+ /*
+  * HKDF as described by RFC5869.
+  *
+@@ -335,7 +352,7 @@ error:
+     bootutil_hmac_sha256_drop(&hmac);
+     return -1;
+ }
+-#endif /* MCUBOOT_ENCRYPT_EC256 || MCUBOOT_ENCRYPT_X25519 */
++#endif /* MCUBOOT_ENCRYPT_EC256 || MCUBOOT_ENCRYPT_X25519 || MCUBOOT_ENCRYPT_MLKEM */
+ 
+ #if !defined(MCUBOOT_ENC_BUILTIN_KEY)
+ extern const struct bootutil_key bootutil_enc_key;
+@@ -379,7 +396,8 @@ static int fake_rng(void *p_rng, unsigned char *output, size_t len)
+ int
+ boot_decrypt_key(const uint8_t *buf, uint8_t *enckey)
+ {
+-#if defined(MCUBOOT_ENCRYPT_EC256) || defined(MCUBOOT_ENCRYPT_X25519)
++#if defined(MCUBOOT_ENCRYPT_EC256) || defined(MCUBOOT_ENCRYPT_X25519) || \
++    defined(MCUBOOT_ENCRYPT_MLKEM)
+     bootutil_hmac_sha256_context hmac;
+     bootutil_aes_ctr_context aes_ctr;
+     uint8_t tag[BOOTUTIL_CRYPTO_SHA256_DIGEST_SIZE];
+@@ -388,8 +406,16 @@ boot_decrypt_key(const uint8_t *buf, uint8_t *enckey)
+     uint8_t private_key[EC_PRIVK_LEN];
+     uint8_t counter[BOOT_ENC_BLOCK_SIZE];
+ #endif
++#if defined(MCUBOOT_ENCRYPT_MLKEM)
++    /* Decapsulation key expanded from the stored seed, and the matching
++     * encapsulation key that KeyGen also produces. */
++    uint8_t mlkem_sk[MLKEM_SECRETKEYBYTES(MCUBOOT_ENCRYPT_MLKEM_LEVEL)];
++    uint8_t mlkem_pk[MLKEM_PUBLICKEYBYTES(MCUBOOT_ENCRYPT_MLKEM_LEVEL)];
++#endif
+ #if !defined(MCUBOOT_ENCRYPT_KW)
++#if !defined(MCUBOOT_ENCRYPT_MLKEM)
+     bootutil_key_exchange_ctx pk_ctx;
++#endif
+     uint8_t *cp;
+     uint8_t *cpend;
+     size_t len;
+@@ -487,15 +513,50 @@ boot_decrypt_key(const uint8_t *buf, uint8_t *enckey)
+ 
+ #endif /* defined(MCUBOOT_ENCRYPT_X25519) */
+ 
+-#if defined(MCUBOOT_ENCRYPT_EC256) || defined(MCUBOOT_ENCRYPT_X25519)
++#if defined(MCUBOOT_ENCRYPT_MLKEM)
++    /*
++     * The stored private key is the FIPS 203 seed (d || z): expand it into
++     * the decapsulation key, then decapsulate the KEM ciphertext (first TLV
++     * element). ML-KEM decapsulation does not fail on a wrong ciphertext
++     * (implicit rejection): a forged ciphertext yields a random secret, and
++     * the HMAC check below rejects it.
++     */
++    if ((size_t)(cpend - cp) != EC_PRIVK_LEN) {
++        BOOT_LOG_ERR("ML-KEM private key must be a %d-byte seed", EC_PRIVK_LEN);
++        return -1;
++    }
++    memcpy(private_key, cp, EC_PRIVK_LEN);
++
++    rc = mlkem_keypair_derand(mlkem_pk, mlkem_sk, private_key);
++    memset(private_key, 0, sizeof(private_key));
++    if (rc != 0) {
++        memset(mlkem_sk, 0, sizeof(mlkem_sk));
++        return -1;
++    }
++
++    rc = mlkem_dec(shared, &buf[EC_PUBK_INDEX], mlkem_sk);
++    memset(mlkem_sk, 0, sizeof(mlkem_sk));
++    if (rc != 0) {
++        return -1;
++    }
++#endif /* defined(MCUBOOT_ENCRYPT_MLKEM) */
++
++#if defined(MCUBOOT_ENCRYPT_EC256) || defined(MCUBOOT_ENCRYPT_X25519) || \
++    defined(MCUBOOT_ENCRYPT_MLKEM)
+ 
+     /*
+      * Expand shared secret to create keys for AES-128-CTR + HMAC-SHA256
+      */
+ 
+     len = BOOT_ENC_KEY_SIZE + BOOTUTIL_CRYPTO_SHA256_DIGEST_SIZE;
++#if defined(MCUBOOT_ENCRYPT_MLKEM)
++    rc = hkdf(shared, EC_SHARED_LEN, (uint8_t *)"MCUBoot_MLKEM_v1", 16,
++            derived_key, &len);
++    memset(shared, 0, sizeof(shared));
++#else
+     rc = hkdf(shared, EC_SHARED_LEN, (uint8_t *)"MCUBoot_ECIES_v1", 16,
+             derived_key, &len);
++#endif
+     if (rc != 0 || len != (BOOT_ENC_KEY_SIZE + BOOTUTIL_CRYPTO_SHA256_DIGEST_SIZE)) {
+         return -1;
+     }
+@@ -559,7 +620,7 @@ boot_decrypt_key(const uint8_t *buf, uint8_t *enckey)
+ 
+     rc = 0;
+ 
+-#endif /* defined(MCUBOOT_ENCRYPT_EC256) || defined(MCUBOOT_ENCRYPT_X25519) */
++#endif /* MCUBOOT_ENCRYPT_EC256 || MCUBOOT_ENCRYPT_X25519 || MCUBOOT_ENCRYPT_MLKEM */
+ 
+     return rc;
+ }
+diff --git a/boot/bootutil/src/image_validate.c b/boot/bootutil/src/image_validate.c
+index 5deeb928..47ae00ff 100644
+--- a/boot/bootutil/src/image_validate.c
++++ b/boot/bootutil/src/image_validate.c
+@@ -203,6 +203,8 @@ static const uint16_t allowed_unprot_tlvs[] = {
+      IMAGE_TLV_ENC_RSA2048,
+      IMAGE_TLV_ENC_KW,
+      IMAGE_TLV_ENC_EC256,
++     IMAGE_TLV_ENC_MLKEM768,
++     IMAGE_TLV_ENC_MLKEM1024,
+ #if !defined(MCUBOOT_HMAC_SHA512)
+      IMAGE_TLV_ENC_X25519,
+ #else
+diff --git a/boot/bootutil/src/loader.c b/boot/bootutil/src/loader.c
+index 6edb298e..63eced0e 100644
+--- a/boot/bootutil/src/loader.c
++++ b/boot/bootutil/src/loader.c
+@@ -1643,7 +1643,7 @@ boot_update_hw_rollback_protection(struct boot_loader_state *state)
+         rc = boot_nv_security_counter_lock(BOOT_CURR_IMG(state));
+         if (rc != 0) {
+             BOOT_LOG_ERR("Security counter lock failed after image %d validation: %d",
+-                         BOOT_CURR_IMG(state). rc);
++                         BOOT_CURR_IMG(state), rc);
+             return rc;
+         }
+ #endif /* MCUBOOT_HW_ROLLBACK_PROT_LOCK */
+diff --git a/boot/zephyr/CMakeLists.txt b/boot/zephyr/CMakeLists.txt
+index f94e408e..1d30ee98 100644
+--- a/boot/zephyr/CMakeLists.txt
++++ b/boot/zephyr/CMakeLists.txt
+@@ -123,7 +123,12 @@ endif()
+ zephyr_link_libraries(MCUBOOT_BOOTUTIL)
+ 
+ if(CONFIG_BOOT_FIH_PROFILE_HIGH)
+-  zephyr_sources(${BOOT_DIR}/bootutil/src/fault_injection_hardening_delay_rng_mbedtls.c)
++  if(CONFIG_BOOT_FIH_DELAY_RNG_ENTROPY)
++    # TinyCrypt builds / Mbed TLS 4.x: random delays from the entropy driver
++    zephyr_sources(${BOOT_DIR}/zephyr/fih_delay_rng_entropy.c)
++  else()
++    zephyr_sources(${BOOT_DIR}/bootutil/src/fault_injection_hardening_delay_rng_mbedtls.c)
++  endif()
+ endif()
+ 
+ if(CONFIG_SINGLE_APPLICATION_SLOT_RAM_LOAD)
+@@ -256,6 +261,24 @@ elseif(CONFIG_BOOT_SIGNATURE_TYPE_MLDSA)
+     zephyr_compile_definitions(MLD_CONFIG_REDUCE_RAM)
+   endif()
+ 
++  if(CONFIG_BOOT_ENCRYPT_MLKEM)
++    # Image key decapsulation with mlkem-native (portable C, no randomized or encaps API)
++    set(MLKEM_DIR ${CONFIG_BOOT_MLKEM_NATIVE_DIR}/mlkem)
++    assert_exists(MLKEM_DIR)
++    zephyr_include_directories(${MLKEM_DIR})
++    zephyr_sources(${MLKEM_DIR}/mlkem_native.c)
++    if(MBEDTLS_ASN1_DIR)
++      # bootutil/crypto/common.h (included by encrypted.c) reads mbedtls/version.h
++      zephyr_include_directories(${MBEDTLS_ASN1_DIR}/include)
++    endif()
++    zephyr_compile_definitions(
++      MLK_CONFIG_PARAMETER_SET=${CONFIG_BOOT_ENCRYPT_MLKEM_LEVEL}
++      MLK_CONFIG_NAMESPACE_PREFIX=mcuboot_mlkem
++      MLK_CONFIG_NO_RANDOMIZED_API
++      MLK_CONFIG_NO_ENCAPS_API
++    )
++  endif()
++
+   # Verification runs on the main stack: mldsa-native's documented peak
+   # (MLD_TOTAL_ALLOC_<level>_VERIFY) + the signature buffer in
+   # bootutil_img_validate() + 8 KB for MCUboot itself (measured: ~6 KB).
+@@ -320,7 +343,7 @@ endif()
+ 
+ if(NOT CONFIG_BOOT_ED25519_PSA AND NOT CONFIG_BOOT_ECDSA_PSA)
+   if(CONFIG_BOOT_USE_TINYCRYPT)
+-    if(CONFIG_BOOT_ENCRYPT_EC256 OR CONFIG_BOOT_ENCRYPT_X25519)
++    if(CONFIG_BOOT_ENCRYPT_EC256 OR CONFIG_BOOT_ENCRYPT_X25519 OR CONFIG_BOOT_ENCRYPT_MLKEM)
+       zephyr_sources(
+         ${TINYCRYPT_DIR}/source/aes_encrypt.c
+         ${TINYCRYPT_DIR}/source/aes_decrypt.c
+@@ -460,6 +483,24 @@ if(CONFIG_BOOT_ENCRYPTION_KEY_FILE AND NOT CONFIG_BOOT_ENCRYPTION_KEY_FILE STREQ
+   )
+ endif()
+ 
++zephyr_sources_ifdef(CONFIG_BOOT_NV_COUNTER_FLASH ${BOOT_DIR}/zephyr/nv_counter_flash.c)
++
++if(CONFIG_MCUBOOT_UUID_VID OR CONFIG_MCUBOOT_UUID_CID)
++  # Expected UUIDs, computed the way imgtool computes them (uuid5)
++  set(uuid_header ${ZEPHYR_BINARY_DIR}/include/generated/mcuboot_uuid_values.h)
++  execute_process(
++    COMMAND ${PYTHON_EXECUTABLE} -c
++      "import uuid,sys; v=uuid.uuid5(uuid.NAMESPACE_DNS, sys.argv[1]); c=uuid.uuid5(v, sys.argv[2]); f=lambda u: ', '.join('0x%02x' % b for b in u.bytes); print('#define MCUBOOT_UUID_VID_BYTES { %s }' % f(v)); print('#define MCUBOOT_UUID_CID_BYTES { %s }' % f(c))"
++      "${CONFIG_MCUBOOT_UUID_VID_NAME}" "${CONFIG_MCUBOOT_UUID_CID_NAME}"
++    OUTPUT_FILE ${uuid_header}
++    RESULT_VARIABLE uuid_rc
++  )
++  if(NOT uuid_rc EQUAL 0)
++    message(FATAL_ERROR "Could not compute the MCUboot UUIDs")
++  endif()
++  zephyr_sources(${BOOT_DIR}/zephyr/uuid_kconfig.c)
++endif()
++
+ if(CONFIG_MCUBOOT_CLEANUP_ARM_CORE)
+   # ARM Cortex-M
+   zephyr_sources_ifdef(CONFIG_CPU_CORTEX_M
+@@ -695,9 +736,13 @@ if(SYSBUILD)
+       set(boot_tlv_estimate 40)
+     endif()
+ 
+-    if(CONFIG_BOOT_ENCRYPT_RSA OR CONFIG_BOOT_ENCRYPT_EC256 OR CONFIG_BOOT_ENCRYPT_X25519)
+-      # 128-bit AES key size
+-      set(boot_enc_key_size 16)
++    if(CONFIG_BOOT_ENCRYPT_RSA OR CONFIG_BOOT_ENCRYPT_EC256 OR CONFIG_BOOT_ENCRYPT_X25519 OR
++       CONFIG_BOOT_ENCRYPT_MLKEM)
++      if(CONFIG_BOOT_ENCRYPT_ALG_AES_256)
++        set(boot_enc_key_size 32)
++      else()
++        set(boot_enc_key_size 16)
++      endif()
+ 
+       if(CONFIG_BOOT_SWAP_SAVE_ENCTLV)
+         if(CONFIG_BOOT_ENCRYPT_RSA)
+@@ -706,6 +751,12 @@ if(SYSBUILD)
+           math(EXPR key_size "65 + 32 + ${boot_enc_key_size}")
+         elseif(CONFIG_BOOT_ENCRYPT_X25519)
+           math(EXPR key_size "32 + 32 + ${boot_enc_key_size}")
++        elseif(CONFIG_BOOT_ENCRYPT_MLKEM)
++          if(CONFIG_BOOT_ENCRYPT_MLKEM_LEVEL EQUAL 1024)
++            math(EXPR key_size "1568 + 32 + ${boot_enc_key_size}")
++          else()
++            math(EXPR key_size "1088 + 32 + ${boot_enc_key_size}")
++          endif()
+         endif()
+       else()
+         set(key_size "${boot_enc_key_size}")
+diff --git a/boot/zephyr/Kconfig b/boot/zephyr/Kconfig
+index 81a20c09..29422f00 100644
+--- a/boot/zephyr/Kconfig
++++ b/boot/zephyr/Kconfig
+@@ -288,6 +288,11 @@ config BOOT_RSA_TF_PSA_CRYPTO_LEGACY
+ 	select PSA_WANT_ALG_SHA_256
+ 	select PSA_WANT_KEY_TYPE_AES if BOOT_ENCRYPT_IMAGE
+ 	select PSA_WANT_ALG_CTR if BOOT_ENCRYPT_IMAGE
++	# RSA-OAEP key unwrapping needs the private-key RSA code and OAEP: without these
++	# the encrypted-image key cannot be decrypted with this (default) backend
++	select PSA_WANT_ALG_RSA_OAEP if BOOT_ENCRYPT_IMAGE
++	select PSA_WANT_KEY_TYPE_RSA_KEY_PAIR_IMPORT if BOOT_ENCRYPT_IMAGE
++	select PSA_WANT_KEY_TYPE_RSA_KEY_PAIR_BASIC if BOOT_ENCRYPT_IMAGE
+ 	select MBEDTLS_DECLARE_PRIVATE_IDENTIFIERS
+ 
+ config BOOT_RSA_PSA
+@@ -428,6 +433,7 @@ config BOOT_SIGNATURE_TYPE_MLDSA
+ 	bool "ML-DSA (FIPS 204) post-quantum signatures"
+ 	depends on ZEPHYR_MLDSA_NATIVE_MODULE
+ 	select BOOT_USE_TINYCRYPT
++	select BOOT_ENCRYPTION_SUPPORT
+ 	select BOOT_IMG_HASH_ALG_SHA256_ALLOW
+ 	select BOOT_IMG_HASH_ALG_SHA512_ALLOW
+ 	help
+@@ -811,6 +817,7 @@ config BOOT_ENCRYPT_IMAGE
+ 	select BOOT_ENCRYPT_RSA if BOOT_SIGNATURE_TYPE_RSA
+ 	select BOOT_ENCRYPT_EC256 if BOOT_SIGNATURE_TYPE_ECDSA_P256
+ 	select BOOT_ENCRYPT_X25519 if BOOT_SIGNATURE_TYPE_ED25519
++	select BOOT_ENCRYPT_MLKEM if BOOT_SIGNATURE_TYPE_MLDSA
+ 	depends on !SINGLE_APPLICATION_SLOT || MCUBOOT_SERIAL
+ 	help
+ 	  If y, images in the secondary slot can be encrypted and are decrypted
+@@ -843,6 +850,28 @@ config BOOT_ENCRYPT_X25519
+ 	help
+ 	  Hidden option selecting x25519 encryption.
+ 
++config BOOT_ENCRYPT_MLKEM
++	bool
++	help
++	  Hidden option selecting ML-KEM (FIPS 203) key encapsulation, used
++	  with ML-DSA signatures. Same TLV layout as ECIES: KEM ciphertext,
++	  HMAC-SHA256 tag, AES-CTR encrypted image key; HKDF info
++	  "MCUBoot_MLKEM_v1". The private key is the 64-byte FIPS 203 seed.
++
++config BOOT_ENCRYPT_MLKEM_LEVEL
++	int
++	depends on BOOT_ENCRYPT_MLKEM
++	default 1024 if BOOT_SIGNATURE_TYPE_MLDSA_87
++	default 768
++	help
++	  ML-KEM parameter set: 768 with ML-DSA-44/65, 1024 with ML-DSA-87
++	  (at least the security category of the signature).
++
++config BOOT_MLKEM_NATIVE_DIR
++	string "mlkem-native source directory"
++	depends on BOOT_ENCRYPT_MLKEM
++	default "$(ZEPHYR_BASE)/../modules/crypto/mlkem-native"
++
+ if BOOT_ENCRYPT_IMAGE
+ 
+ choice BOOT_ENCRYPT_ALG
+@@ -1039,7 +1068,8 @@ config BOOT_FIH_PROFILE_MEDIUM
+ 
+ config BOOT_FIH_PROFILE_HIGH
+ 	bool "Maximum level hardening against hardware level fault injection"
+-	select MBEDTLS
++	select MBEDTLS if !BOOT_USE_TINYCRYPT
++	select ENTROPY_GENERATOR if BOOT_FIH_DELAY_RNG_ENTROPY
+ 	help
+ 	  Maximum level hardening: Long global fail loop to avoid break out,
+ 	  control flow integrity check to discover discrepancy in expected code
+@@ -1049,6 +1079,14 @@ config BOOT_FIH_PROFILE_HIGH
+ 
+ endchoice
+ 
++config BOOT_FIH_DELAY_RNG_ENTROPY
++	bool
++	default y if BOOT_FIH_PROFILE_HIGH && (BOOT_USE_TINYCRYPT || MBEDTLS_VERSION_4_x)
++	help
++	  Take the FIH random delays from the Zephyr entropy driver instead of
++	  the Mbed TLS CTR-DRBG: TinyCrypt builds cannot link Mbed TLS, and
++	  Mbed TLS 4.x no longer exposes mbedtls/ctr_drbg.h.
++
+ config BOOT_USE_BENCH
+ 	bool "Benchmark code"
+ 	help
+@@ -1229,6 +1267,20 @@ config MCUBOOT_HW_DOWNGRADE_PREVENTION_COUNTER_LIMITED
+ 	  value as a TLV but it is not possible to update the counter,
+ 	  the update will be rejected.
+ 
++config BOOT_NV_COUNTER_FLASH
++	bool "Keep the HW downgrade prevention counter in the storage flash partition"
++	depends on MCUBOOT_HW_DOWNGRADE_PREVENTION
++	depends on $(dt_nodelabel_enabled,storage_partition)
++	default y
++	help
++	  Implements boot_nv_security_counter_*() for SoCs without a hardware
++	  NV counter: an append-only log of counter records in the partition
++	  labelled storage_partition. The log is never erased (an erase would
++	  roll the counter back), so the number of counter updates is limited
++	  by the partition size (see MCUBOOT_HW_DOWNGRADE_PREVENTION_COUNTER_LIMITED).
++	  The partition is ordinary flash: code that runs after MCUboot can
++	  still write it, unlike a fuse or OTP counter.
++
+ config MCUBOOT_HW_DOWNGRADE_PREVENTION_LOCK
+ 	bool "Lock updates of HW based downgrade prevention counter before boot"
+ 	depends on MCUBOOT_HW_DOWNGRADE_PREVENTION
+@@ -1252,6 +1304,22 @@ config MCUBOOT_UUID_CID
+ 	  Provide an image class identification scheme to prevent processing
+ 	  images for a different CPU or device produced by the same vendor.
+ 
++config MCUBOOT_UUID_VID_NAME
++	string "Vendor name for the vendor UUID"
++	depends on MCUBOOT_UUID_VID || MCUBOOT_UUID_CID
++	default "mcuboot-mldsa-exp.local"
++	help
++	  The expected vendor UUID is uuid5(NAMESPACE_DNS, this name), the
++	  value imgtool sign --vid <name> writes.
++
++config MCUBOOT_UUID_CID_NAME
++	string "Image class name for the class UUID"
++	depends on MCUBOOT_UUID_CID
++	default "$(BOARD)"
++	help
++	  The expected class UUID is uuid5(vendor UUID, this name), the value
++	  imgtool sign --vid <vendor> --cid <name> writes.
++
+ config BOOT_IMAGE_ACCESS_HOOKS
+ 	bool "Hooks for overriding MCUboot's native routines"
+ 	help
+diff --git a/boot/zephyr/fih_delay_rng_entropy.c b/boot/zephyr/fih_delay_rng_entropy.c
+new file mode 100644
+index 00000000..07bf10c5
+--- /dev/null
++++ b/boot/zephyr/fih_delay_rng_entropy.c
+@@ -0,0 +1,49 @@
++/*
++ * SPDX-License-Identifier: Apache-2.0
++ *
++ * Delay RNG for BOOT_FIH_PROFILE_HIGH (FIH_ENABLE_DELAY) taken directly from
++ * the Zephyr entropy driver (zephyr,entropy, e.g. the STM32 TRNG). The default
++ * implementation (fault_injection_hardening_delay_rng_mbedtls.c) needs the
++ * Mbed TLS CTR-DRBG: MCUboot does not allow Mbed TLS next to TinyCrypt, and
++ * Mbed TLS 4.x made mbedtls/ctr_drbg.h private. The mbedtls file says the RNG
++ * "can be replaced by any other RNG implementation that is backed by an
++ * entropy source"; this is one.
++ */
++
++#include <zephyr/device.h>
++#include <zephyr/drivers/entropy.h>
++
++#include "bootutil/fault_injection_hardening.h"
++
++#ifdef FIH_ENABLE_DELAY
++
++#if !DT_HAS_CHOSEN(zephyr_entropy)
++#error "FIH_ENABLE_DELAY requires a zephyr,entropy device"
++#endif
++
++static const struct device *const fih_entropy = DEVICE_DT_GET(DT_CHOSEN(zephyr_entropy));
++static unsigned char fih_pool[32];
++static unsigned int fih_pool_left;
++
++int fih_delay_init(void)
++{
++    if (!device_is_ready(fih_entropy)) {
++        /* No entropy: FIH_PANIC rather than run without random delays */
++        FIH_PANIC;
++    }
++    fih_pool_left = 0;
++    return 1;
++}
++
++unsigned char fih_delay_random_uchar(void)
++{
++    if (fih_pool_left == 0) {
++        if (entropy_get_entropy(fih_entropy, fih_pool, sizeof(fih_pool)) != 0) {
++            FIH_PANIC;
++        }
++        fih_pool_left = sizeof(fih_pool);
++    }
++    return fih_pool[--fih_pool_left];
++}
++
++#endif /* FIH_ENABLE_DELAY */
+diff --git a/boot/zephyr/include/mcuboot_config/mcuboot_config.h b/boot/zephyr/include/mcuboot_config/mcuboot_config.h
+index 0f9bd5d4..7e5f61d6 100644
+--- a/boot/zephyr/include/mcuboot_config/mcuboot_config.h
++++ b/boot/zephyr/include/mcuboot_config/mcuboot_config.h
+@@ -174,6 +174,12 @@
+ #define MCUBOOT_ENCRYPT_X25519
+ #endif
+ 
++#ifdef CONFIG_BOOT_ENCRYPT_MLKEM
++#define MCUBOOT_ENC_IMAGES
++#define MCUBOOT_ENCRYPT_MLKEM
++#define MCUBOOT_ENCRYPT_MLKEM_LEVEL CONFIG_BOOT_ENCRYPT_MLKEM_LEVEL
++#endif
++
+ #ifdef CONFIG_BOOT_ENCRYPT_ALG_AES_128
+ #define MCUBOOT_AES_128
+ #endif
+diff --git a/boot/zephyr/keys.c b/boot/zephyr/keys.c
+index b1d5577c..73105d0a 100644
+--- a/boot/zephyr/keys.c
++++ b/boot/zephyr/keys.c
+@@ -83,7 +83,8 @@ struct bootutil_key bootutil_keys[1] = {
+ const int bootutil_key_cnt = 1;
+ #endif /* !MCUBOOT_HW_KEY */
+ 
+-#if defined(MCUBOOT_ENCRYPT_RSA) || defined(MCUBOOT_ENCRYPT_X25519) || defined(MCUBOOT_ENCRYPT_EC256)
++#if defined(MCUBOOT_ENCRYPT_RSA) || defined(MCUBOOT_ENCRYPT_X25519) || defined(MCUBOOT_ENCRYPT_EC256) || \
++    defined(MCUBOOT_ENCRYPT_MLKEM)
+ extern const unsigned char enc_priv_key[];
+ extern unsigned int enc_priv_key_len;
+ const struct bootutil_key bootutil_enc_key = {
+diff --git a/boot/zephyr/nv_counter_flash.c b/boot/zephyr/nv_counter_flash.c
+new file mode 100644
+index 00000000..8cd41e83
+--- /dev/null
++++ b/boot/zephyr/nv_counter_flash.c
+@@ -0,0 +1,195 @@
++/*
++ * SPDX-License-Identifier: Apache-2.0
++ *
++ * NV security counter for MCUBOOT_HW_DOWNGRADE_PREVENTION on SoCs without a
++ * hardware monotonic counter (e.g. STM32F4): an append-only log of 16-byte
++ * records in the storage_partition flash partition.
++ *
++ *   record = { magic, image_id, value, ~value }
++ *
++ * The current value of an image is the largest valid record for it; an
++ * erased (all 0xff) slot ends the log. A record is valid only if
++ * value == ~inverse, so a write interrupted by a reset never yields a
++ * counter value. The log is never erased: erasing would roll the counter
++ * back. When it is full, further increases are refused
++ * (boot_nv_security_counter_is_update_possible), which is the "limited
++ * number of updates" case of MCUBOOT_HW_DOWNGRADE_PREVENTION_COUNTER_LIMITED.
++ *
++ * Lock (MCUBOOT_HW_DOWNGRADE_PREVENTION_LOCK): after boot_nv_security_counter_lock()
++ * MCUboot refuses further updates until reset. There is no hardware lock on
++ * this flash: the application can still program the partition.
++ */
++
++#include <string.h>
++#include <zephyr/kernel.h>
++#include <zephyr/storage/flash_map.h>
++#include "flash_map_backend/flash_map_backend.h"
++
++#include "mcuboot_config/mcuboot_config.h"
++#include "bootutil/security_cnt.h"
++#include "bootutil/fault_injection_hardening.h"
++#include "bootutil/bootutil_log.h"
++
++BOOT_LOG_MODULE_DECLARE(mcuboot);
++
++#define NV_CNT_AREA_ID PARTITION_ID(storage_partition)
++#define NV_CNT_MAGIC   0x544e4353u /* "SCNT" */
++
++struct nv_cnt_record {
++    uint32_t magic;
++    uint32_t image_id;
++    uint32_t value;
++    uint32_t inverse;
++};
++
++static const struct flash_area *nv_fa;
++static bool nv_locked[MCUBOOT_IMAGE_NUMBER];
++
++static bool record_erased(const struct nv_cnt_record *r)
++{
++    const uint8_t *b = (const uint8_t *)r;
++
++    for (size_t i = 0; i < sizeof(*r); i++) {
++        if (b[i] != 0xff) {
++            return false;
++        }
++    }
++    return true;
++}
++
++static bool record_valid(const struct nv_cnt_record *r)
++{
++    return r->magic == NV_CNT_MAGIC && r->value == (uint32_t)~r->inverse;
++}
++
++/* Scan the log: current value of image_id (0 when there is no record) and
++ * offset of the first erased slot (= area size when the log is full). */
++static int nv_scan(uint32_t image_id, uint32_t *value, uint32_t *free_off)
++{
++    struct nv_cnt_record r;
++    uint32_t off;
++    uint32_t best = 0;
++    int rc;
++
++    for (off = 0; off + sizeof(r) <= flash_area_get_size(nv_fa); off += sizeof(r)) {
++        rc = flash_area_read(nv_fa, off, &r, sizeof(r));
++        if (rc != 0) {
++            return rc;
++        }
++        if (record_erased(&r)) {
++            break;
++        }
++        if (record_valid(&r) && r.image_id == image_id && r.value > best) {
++            best = r.value;
++        }
++    }
++
++    *value = best;
++    *free_off = off;
++    return 0;
++}
++
++fih_ret boot_nv_security_counter_init(void)
++{
++    if (nv_fa != NULL) {
++        FIH_RET(FIH_SUCCESS);
++    }
++    if (flash_area_open(NV_CNT_AREA_ID, &nv_fa) != 0) {
++        BOOT_LOG_ERR("NV counter: cannot open storage partition");
++        nv_fa = NULL;
++        FIH_RET(FIH_FAILURE);
++    }
++    FIH_RET(FIH_SUCCESS);
++}
++
++fih_ret boot_nv_security_counter_get(uint32_t image_id, fih_int *security_cnt)
++{
++    FIH_DECLARE(fih_rc, FIH_FAILURE);
++    uint32_t value;
++    uint32_t free_off;
++
++    FIH_CALL(boot_nv_security_counter_init, fih_rc);
++    if (FIH_NOT_EQ(fih_rc, FIH_SUCCESS) || security_cnt == NULL) {
++        FIH_RET(FIH_FAILURE);
++    }
++    if (nv_scan(image_id, &value, &free_off) != 0) {
++        FIH_RET(FIH_FAILURE);
++    }
++    *security_cnt = fih_int_encode(value);
++    FIH_RET(FIH_SUCCESS);
++}
++
++fih_ret boot_nv_security_counter_is_update_possible(uint32_t image_id, uint32_t img_security_cnt)
++{
++    FIH_DECLARE(fih_rc, FIH_FAILURE);
++    uint32_t value;
++    uint32_t free_off;
++
++    FIH_CALL(boot_nv_security_counter_init, fih_rc);
++    if (FIH_NOT_EQ(fih_rc, FIH_SUCCESS) || image_id >= MCUBOOT_IMAGE_NUMBER) {
++        FIH_RET(FIH_FAILURE);
++    }
++    if (nv_locked[image_id] || nv_scan(image_id, &value, &free_off) != 0) {
++        FIH_RET(FIH_FAILURE);
++    }
++    if (img_security_cnt <= value) {
++        /* Nothing to write: equal or lower values never update the log */
++        FIH_RET(FIH_SUCCESS);
++    }
++    if (free_off + sizeof(struct nv_cnt_record) > flash_area_get_size(nv_fa)) {
++        FIH_RET(FIH_FAILURE);
++    }
++    FIH_RET(FIH_SUCCESS);
++}
++
++int32_t boot_nv_security_counter_update(uint32_t image_id, uint32_t img_security_cnt)
++{
++    FIH_DECLARE(fih_rc, FIH_FAILURE);
++    struct nv_cnt_record r;
++    uint32_t value;
++    uint32_t free_off;
++
++    FIH_CALL(boot_nv_security_counter_init, fih_rc);
++    if (FIH_NOT_EQ(fih_rc, FIH_SUCCESS) || image_id >= MCUBOOT_IMAGE_NUMBER) {
++        return -1;
++    }
++    if (nv_locked[image_id]) {
++        BOOT_LOG_ERR("NV counter: update after lock refused");
++        return -1;
++    }
++    if (nv_scan(image_id, &value, &free_off) != 0) {
++        return -1;
++    }
++    if (img_security_cnt < value) {
++        return -1;
++    }
++    if (img_security_cnt == value) {
++        return 0;
++    }
++    if (free_off + sizeof(r) > flash_area_get_size(nv_fa)) {
++        BOOT_LOG_ERR("NV counter: log full");
++        return -1;
++    }
++
++    r.magic = NV_CNT_MAGIC;
++    r.image_id = image_id;
++    r.value = img_security_cnt;
++    r.inverse = ~img_security_cnt;
++    if (flash_area_write(nv_fa, free_off, &r, sizeof(r)) != 0) {
++        return -1;
++    }
++    BOOT_LOG_INF("NV counter: image %u security counter %u -> %u", (unsigned)image_id,
++                 (unsigned)value, (unsigned)img_security_cnt);
++    return 0;
++}
++
++#ifdef MCUBOOT_HW_ROLLBACK_PROT_LOCK
++int32_t boot_nv_security_counter_lock(uint32_t image_id)
++{
++    if (image_id >= MCUBOOT_IMAGE_NUMBER) {
++        return -1;
++    }
++    nv_locked[image_id] = true;
++    return 0;
++}
++#endif
+diff --git a/boot/zephyr/uuid_kconfig.c b/boot/zephyr/uuid_kconfig.c
+new file mode 100644
+index 00000000..dbf330b3
+--- /dev/null
++++ b/boot/zephyr/uuid_kconfig.c
+@@ -0,0 +1,73 @@
++/*
++ * SPDX-License-Identifier: Apache-2.0
++ *
++ * Image vendor / class UUID check (MCUBOOT_UUID_VID, MCUBOOT_UUID_CID).
++ * The expected values are uuid5(NAMESPACE_DNS, CONFIG_MCUBOOT_UUID_VID_NAME)
++ * and uuid5(vendor UUID, CONFIG_MCUBOOT_UUID_CID_NAME), generated at build
++ * time (boot/zephyr/CMakeLists.txt) the way imgtool sign --vid/--cid
++ * computes them. One vendor/class pair for every image of this device.
++ */
++
++#include <string.h>
++
++#include "mcuboot_config/mcuboot_config.h"
++#include "bootutil/mcuboot_uuid.h"
++#include "bootutil/bootutil_log.h"
++#include "mcuboot_uuid_values.h"
++
++BOOT_LOG_MODULE_DECLARE(mcuboot);
++
++#ifdef MCUBOOT_UUID_VID
++static const struct image_uuid expected_vid = { .raw = MCUBOOT_UUID_VID_BYTES };
++#endif
++#ifdef MCUBOOT_UUID_CID
++static const struct image_uuid expected_cid = { .raw = MCUBOOT_UUID_CID_BYTES };
++#endif
++
++fih_ret boot_uuid_init(void)
++{
++    FIH_RET(FIH_SUCCESS);
++}
++
++static fih_ret uuid_equal(const struct image_uuid *a, const struct image_uuid *b)
++{
++    FIH_DECLARE(fih_rc, FIH_FAILURE);
++    uint8_t diff = 0;
++
++    /* Constant time: the expected value is public, but keep the habit */
++    for (size_t i = 0; i < sizeof(a->raw); i++) {
++        diff |= a->raw[i] ^ b->raw[i];
++    }
++    if (diff == 0) {
++        fih_rc = FIH_SUCCESS;
++    }
++    FIH_RET(fih_rc);
++}
++
++#ifdef MCUBOOT_UUID_VID
++fih_ret boot_uuid_vid_match(uint32_t image_id, const struct image_uuid *uuid_vid)
++{
++    FIH_DECLARE(fih_rc, FIH_FAILURE);
++
++    (void)image_id;
++    FIH_CALL(uuid_equal, fih_rc, uuid_vid, &expected_vid);
++    if (FIH_NOT_EQ(fih_rc, FIH_SUCCESS)) {
++        BOOT_LOG_ERR("Image vendor UUID does not match");
++    }
++    FIH_RET(fih_rc);
++}
++#endif
++
++#ifdef MCUBOOT_UUID_CID
++fih_ret boot_uuid_cid_match(uint32_t image_id, const struct image_uuid *uuid_cid)
++{
++    FIH_DECLARE(fih_rc, FIH_FAILURE);
++
++    (void)image_id;
++    FIH_CALL(uuid_equal, fih_rc, uuid_cid, &expected_cid);
++    if (FIH_NOT_EQ(fih_rc, FIH_SUCCESS)) {
++        BOOT_LOG_ERR("Image class UUID does not match");
++    }
++    FIH_RET(fih_rc);
++}
++#endif
+diff --git a/scripts/imgtool/image.py b/scripts/imgtool/image.py
+index 7423b803..ad9d7613 100755
+--- a/scripts/imgtool/image.py
++++ b/scripts/imgtool/image.py
+@@ -87,6 +87,8 @@ TLV_VALUES = {
+         'ENCEC256': 0x32,
+         'ENCX25519': 0x33,
+         'ENCX25519_SHA512': 0x34,
++        'ENCMLKEM768': 0x35,
++        'ENCMLKEM1024': 0x36,
+         'DEPENDENCY': 0x40,
+         'SEC_CNT': 0x50,
+         'BOOT_RECORD': 0x60,
+@@ -517,6 +519,23 @@ class Image:
+                 format=PublicFormat.Raw)
+         return cipherkey, ciphermac, pubk
+ 
++    def mlkem_hkdf(self, enckey, plainkey, hmac_sha_alg):
++        """ML-KEM counterpart of ecies_hkdf(): the KEM shared secret replaces
++        the ECDH shared secret, the KEM ciphertext replaces the ephemeral key."""
++        shared, kem_ct = enckey.encapsulate()
++        key_len = len(plainkey)
++        derived_key = HKDF(
++            algorithm=hmac_sha_alg, length=key_len + hmac_sha_alg.digest_size, salt=None,
++            info=b'MCUBoot_MLKEM_v1', backend=default_backend()).derive(shared)
++        encryptor = Cipher(algorithms.AES(derived_key[:key_len]),
++                           modes.CTR(bytes([0] * 16)),
++                           backend=default_backend()).encryptor()
++        cipherkey = encryptor.update(plainkey) + encryptor.finalize()
++        mac = hmac.HMAC(derived_key[key_len:], hmac_sha_alg,
++                        backend=default_backend())
++        mac.update(cipherkey)
++        return cipherkey, mac.finalize(), kem_ct
++
+     def create(self, key, public_key_format, enckey, dependencies=None,
+                sw_type=None, custom_tlvs=None, compression_tlvs=None,
+                compression_type=None, encrypt_keylen=128, clear=False,
+@@ -779,6 +798,12 @@ class Image:
+                 enctlv = pubk + mac + cipherkey
+                 self.enctlv_len = len(enctlv)
+                 tlv.add('ENCEC256', enctlv)
++            elif isinstance(enckey, keys.MLKEMPublic):
++                # Same layout as ECIES: KEM ciphertext | HMAC tag | AES-CTR(plain key)
++                cipherkey, mac, kem_ct = self.mlkem_hkdf(enckey, plainkey, hmac_sha_alg)
++                enctlv = kem_ct + mac + cipherkey
++                self.enctlv_len = len(enctlv)
++                tlv.add(enckey.tlv_name(), enctlv)
+             elif isinstance(enckey, x25519.X25519Public):
+                 cipherkey, mac, pubk = self.ecies_hkdf(enckey, plainkey, hmac_sha_alg)
+                 enctlv = pubk + mac + cipherkey
+diff --git a/scripts/imgtool/keys/__init__.py b/scripts/imgtool/keys/__init__.py
+index c7718a74..bd27df89 100644
+--- a/scripts/imgtool/keys/__init__.py
++++ b/scripts/imgtool/keys/__init__.py
+@@ -32,6 +32,7 @@ from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey, X
+ from .ecdsa import ECDSA256P1, ECDSA384P1, ECDSA256P1Public, ECDSA384P1Public, ECDSAUsageError
+ from .ed25519 import Ed25519, Ed25519Public, Ed25519UsageError
+ from .mldsa import MLDSA, MLDSA_PRIVATE_TYPES, MLDSA_PUBLIC_TYPES, MLDSAPublic, MLDSAUsageError
++from .mlkem import MLKEM, MLKEM_PRIVATE_TYPES, MLKEM_PUBLIC_TYPES, MLKEMPublic, MLKEMUsageError
+ from .rsa import RSA, RSA_KEY_SIZES, RSAPublic, RSAUsageError
+ from .x25519 import X25519, X25519Public, X25519UsageError
+ 
+@@ -47,6 +48,9 @@ __all__ = [
+     "MLDSA",
+     "MLDSAPublic",
+     "MLDSAUsageError",
++    "MLKEM",
++    "MLKEMPublic",
++    "MLKEMUsageError",
+     "RSA",
+     "RSA_KEY_SIZES",
+     "RSAPublic",
+@@ -120,6 +124,10 @@ def load(path, passwd=None):
+         return MLDSA(pk)
+     elif isinstance(pk, MLDSA_PUBLIC_TYPES):
+         return MLDSAPublic(pk)
++    elif isinstance(pk, MLKEM_PRIVATE_TYPES):
++        return MLKEM(pk)
++    elif isinstance(pk, MLKEM_PUBLIC_TYPES):
++        return MLKEMPublic(pk)
+     elif isinstance(pk, X25519PrivateKey):
+         return X25519(pk)
+     elif isinstance(pk, X25519PublicKey):
+diff --git a/scripts/imgtool/keys/mlkem.py b/scripts/imgtool/keys/mlkem.py
+new file mode 100644
+index 00000000..5c8e2756
+--- /dev/null
++++ b/scripts/imgtool/keys/mlkem.py
+@@ -0,0 +1,121 @@
++"""
++ML-KEM (FIPS 203) key management, for encrypted images with ML-DSA signatures.
++
++The bootloader keeps the 64-byte ML-KEM seed (d || z, FIPS 203 KeyGen input)
++and expands it into the decapsulation key at boot (mlkem-native
++keypair_derand), so getpriv emits the raw seed.
++"""
++
++# SPDX-License-Identifier: Apache-2.0
++
++from cryptography.hazmat.primitives import serialization
++from cryptography.hazmat.primitives.asymmetric import mlkem
++
++from .general import KeyClass
++
++# parameter set -> (private key class, public key class, ciphertext bytes)
++# Python cryptography offers ML-KEM-768 and ML-KEM-1024 only.
++MLKEM_PARAMS = {
++    768: (mlkem.MLKEM768PrivateKey, mlkem.MLKEM768PublicKey, 1088),
++    1024: (mlkem.MLKEM1024PrivateKey, mlkem.MLKEM1024PublicKey, 1568),
++}
++MLKEM_PRIVATE_TYPES = tuple(p[0] for p in MLKEM_PARAMS.values())
++MLKEM_PUBLIC_TYPES = tuple(p[1] for p in MLKEM_PARAMS.values())
++MLKEM_SEED_LEN = 64
++
++
++class MLKEMUsageError(Exception):
++    pass
++
++
++def _level_of(key):
++    for level, (priv, pub, _) in MLKEM_PARAMS.items():
++        if isinstance(key, (priv, pub)):
++            return level
++    raise MLKEMUsageError(f"Not an ML-KEM key: {type(key)}")
++
++
++class MLKEMPublic(KeyClass):
++    """ML-KEM encapsulation key: used only to encrypt images."""
++
++    def __init__(self, key):
++        self.key = key
++        self.level = _level_of(key)
++
++    def shortname(self):
++        return "mlkem"
++
++    def _unsupported(self, name):
++        raise MLKEMUsageError(f"Operation {name} requires private key")
++
++    def _get_public(self):
++        return self.key
++
++    def get_public_bytes(self):
++        return self._get_public().public_bytes_raw()
++
++    def get_public_pem(self):
++        return self._get_public().public_bytes(
++            encoding=serialization.Encoding.PEM,
++            format=serialization.PublicFormat.SubjectPublicKeyInfo)
++
++    def get_private_bytes(self, minimal, format):
++        self._unsupported("get_private_bytes")
++
++    def export_private(self, path, passwd=None):
++        self._unsupported("export_private")
++
++    def export_public(self, path):
++        with open(path, "wb") as f:
++            f.write(self.get_public_pem())
++
++    def ciphertext_len(self):
++        return MLKEM_PARAMS[self.level][2]
++
++    def encapsulate(self):
++        """Return (shared secret, ciphertext)."""
++        return self._get_public().encapsulate()
++
++    def tlv_name(self):
++        return f"ENCMLKEM{self.level}"
++
++    def sig_type(self):
++        raise MLKEMUsageError("ML-KEM keys cannot sign")
++
++    def sig_tlv(self):
++        raise MLKEMUsageError("ML-KEM keys cannot sign")
++
++    def sig_len(self):
++        raise MLKEMUsageError("ML-KEM keys cannot sign")
++
++
++class MLKEM(MLKEMPublic):
++    """Wrapper around an ML-KEM private key (seed form)."""
++
++    @staticmethod
++    def generate(level):
++        if level not in MLKEM_PARAMS:
++            raise MLKEMUsageError(f"Unsupported ML-KEM parameter set: {level}")
++        return MLKEM(MLKEM_PARAMS[level][0].generate())
++
++    def _get_public(self):
++        return self.key.public_key()
++
++    def get_private_bytes(self, minimal, format):
++        # Raw 64-byte seed d || z; the bootloader runs KeyGen_internal on it
++        seed = self.key.private_bytes_raw()
++        if len(seed) != MLKEM_SEED_LEN:
++            raise MLKEMUsageError(f"Unexpected ML-KEM seed length {len(seed)}")
++        return seed
++
++    def export_private(self, path, passwd=None):
++        if passwd is None:
++            enc = serialization.NoEncryption()
++        else:
++            enc = serialization.BestAvailableEncryption(passwd)
++        pem = self.key.private_bytes(
++            encoding=serialization.Encoding.PEM,
++            format=serialization.PrivateFormat.PKCS8,
++            encryption_algorithm=enc)
++        with open(path, "wb") as f:
++            f.write(pem)
+diff --git a/scripts/imgtool/main.py b/scripts/imgtool/main.py
+index 00dd72ad..fb5ab918 100755
+--- a/scripts/imgtool/main.py
++++ b/scripts/imgtool/main.py
+@@ -36,6 +36,7 @@ from .keys import (
+     ECDSAUsageError,
+     Ed25519UsageError,
+     MLDSAUsageError,
++    MLKEMUsageError,
+     RSAUsageError,
+     X25519UsageError,
+ )
+@@ -85,6 +86,14 @@ def gen_mldsa87(keyfile, passwd):
+     keys.MLDSA.generate(87).export_private(path=keyfile, passwd=passwd)
+ 
+ 
++def gen_mlkem768(keyfile, passwd):
++    keys.MLKEM.generate(768).export_private(path=keyfile, passwd=passwd)
++
++
++def gen_mlkem1024(keyfile, passwd):
++    keys.MLKEM.generate(1024).export_private(path=keyfile, passwd=passwd)
++
++
+ def gen_x25519(keyfile, passwd):
+     keys.X25519.generate().export_private(path=keyfile, passwd=passwd)
+ 
+@@ -101,6 +110,8 @@ keygens = {
+     'ml-dsa-44':  gen_mldsa44,
+     'ml-dsa-65':  gen_mldsa65,
+     'ml-dsa-87':  gen_mldsa87,
++    'ml-kem-768': gen_mlkem768,
++    'ml-kem-1024': gen_mlkem1024,
+     'x25519':     gen_x25519,
+ }
+ valid_formats = ['openssl', 'pkcs8']
+@@ -238,7 +249,7 @@ def getpriv(key, minimal, format):
+     try:
+         key.emit_private(minimal, format)
+     except (RSAUsageError, ECDSAUsageError, Ed25519UsageError, MLDSAUsageError,
+-            X25519UsageError) as e:
++            MLKEMUsageError, X25519UsageError) as e:
+         raise click.UsageError(e) from e
+ 
+ 
+@@ -509,7 +520,9 @@ def sign(key, public_key_format, align, version, pad_sig, header_size,
+        or (isinstance(key, keys.ECDSA384P1) and
+            not isinstance(enckey, keys.ECDSA384P1Public))
+             or (isinstance(key, keys.RSA) and
+-                not isinstance(enckey, keys.RSAPublic))):
++                not isinstance(enckey, keys.RSAPublic))
++            or (isinstance(key, keys.MLDSA) and
++                not isinstance(enckey, keys.MLKEMPublic))):
+         # FIXME
+         raise click.UsageError("Signing and encryption must use the same "
+                                "type of key")

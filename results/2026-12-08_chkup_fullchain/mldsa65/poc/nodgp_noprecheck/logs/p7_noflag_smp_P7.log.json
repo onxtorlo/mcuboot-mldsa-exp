@@ -1,0 +1,58 @@
+{
+ "image": "/home/onxtorlo/secureboot/mcuboot-mldsa-exp/results/2026-12-08_chkup_fullchain/mldsa65/poc/nodgp_noprecheck/images/up_older.bin",
+ "size": 63884,
+ "stage": "marked",
+ "states_before": {
+  "version": 1,
+  "sequence": 1,
+  "smp_data": "b'\\t\\x00\\x00\\x86\\x00\\x01\\x01\\x00\\xbffimages\\x9f\\xbfdslot\\x00gversione2.0.0dhashX \\xc247\\xce\\xf4X\\xae\\x05\\xa6\\x8cl{\\x9b\\r\\x1c\\xf5\\x7f\\x93%\\xa4Y\\r(\\xe1$\\xb0\\x929^T.ehbootable\\xf5gpending\\xf4iconfirmed\\xf5factive\\xf5ipermanent\\xf4\\xff\\xffksplitStatus\\x00\\xff'",
+  "images": [
+   {
+    "slot": 0,
+    "version": "2.0.0",
+    "image": null,
+    "hash": "b'\\xc247\\xce\\xf4X\\xae\\x05\\xa6\\x8cl{\\x9b\\r\\x1c\\xf5\\x7f\\x93%\\xa4Y\\r(\\xe1$\\xb0\\x929^T.e'",
+    "bootable": true,
+    "pending": false,
+    "confirmed": true,
+    "active": true,
+    "permanent": false
+   }
+  ],
+  "splitStatus": 0
+ },
+ "uploaded": 63884,
+ "states_after": {
+  "version": 1,
+  "sequence": 185,
+  "smp_data": "b'\\x0b\\x00\\x00\\xf4\\x00\\x01\\xb9\\x00\\xbffimages\\x9f\\xbfdslot\\x00gversione2.0.0dhashX \\xc247\\xce\\xf4X\\xae\\x05\\xa6\\x8cl{\\x9b\\r\\x1c\\xf5\\x7f\\x93%\\xa4Y\\r(\\xe1$\\xb0\\x929^T.ehbootable\\xf5gpending\\xf4iconfirmed\\xf5factive\\xf5ipermanent\\xf4\\xff\\xbfdslot\\x01gversione1.0.0dhashX 8\\xc1\\x1d\\xc8\\xb3\\x99\\x83X\\xf5\\xba\\x1f\\x06z\\xad\\xce\\x08\\x8b\\xbe\\xfe\\x03eHn\\x9b\\xe1\\xd6\\xf9\\x86.\"\\x97\\xebhbootable\\xf5gpending\\xf5iconfirmed\\xf4factive\\xf4ipermanent\\xf4\\xff\\xffksplitStatus\\x00\\xff'",
+  "images": [
+   {
+    "slot": 0,
+    "version": "2.0.0",
+    "image": null,
+    "hash": "b'\\xc247\\xce\\xf4X\\xae\\x05\\xa6\\x8cl{\\x9b\\r\\x1c\\xf5\\x7f\\x93%\\xa4Y\\r(\\xe1$\\xb0\\x929^T.e'",
+    "bootable": true,
+    "pending": false,
+    "confirmed": true,
+    "active": true,
+    "permanent": false
+   },
+   {
+    "slot": 1,
+    "version": "1.0.0",
+    "image": null,
+    "hash": "b'8\\xc1\\x1d\\xc8\\xb3\\x99\\x83X\\xf5\\xba\\x1f\\x06z\\xad\\xce\\x08\\x8b\\xbe\\xfe\\x03eHn\\x9b\\xe1\\xd6\\xf9\\x86.\"\\x97\\xeb'",
+    "bootable": true,
+    "pending": true,
+    "confirmed": false,
+    "active": false,
+    "permanent": false
+   }
+  ],
+  "splitStatus": 0
+ },
+ "smp_seconds": 12.6,
+ "verdict": "marked",
+ "logs": []
+}

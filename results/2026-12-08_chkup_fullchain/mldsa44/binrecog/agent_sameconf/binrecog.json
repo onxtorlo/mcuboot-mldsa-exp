@@ -1,0 +1,641 @@
+{
+ "summary": {
+  "target": "/home/onxtorlo/secureboot/build/fota_v2_secure/zephyr/zephyr.elf",
+  "corpus": "/home/onxtorlo/secureboot/build/fota_other_secure_nucleo_f429zi/zephyr/zephyr.elf",
+  "target_functions": 506,
+  "corpus_functions_found": 12,
+  "evaluated": 12,
+  "top1_feature": 12,
+  "top5_feature": 12,
+  "dfg_confirmed_correct": 12,
+  "dfg_confirmed_wrong": 0,
+  "seconds_load": 4.9,
+  "seconds_total": 5.1
+ },
+ "rows": [
+  {
+   "function": "img_mgmt_upload",
+   "in_corpus": true,
+   "in_target": true,
+   "target_addr": "0x8024b48",
+   "top1_feature_match": true,
+   "in_top5": true,
+   "recognised": "img_mgmt_upload",
+   "recognised_correct": true,
+   "candidates": [
+    {
+     "rank": 1,
+     "addr": "0x8024b49",
+     "truth": "img_mgmt_upload",
+     "rdist": 0.0,
+     "dfg_iso": true,
+     "iso_mode": "wl"
+    },
+    {
+     "rank": 2,
+     "addr": "0x8023f29",
+     "truth": "img_mgmt_upload_inspect",
+     "rdist": 0.2838,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 3,
+     "addr": "0x802086d",
+     "truth": "upload_check",
+     "rdist": 0.3063,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 4,
+     "addr": "0x8024a8d",
+     "truth": "img_mgmt_erase",
+     "rdist": 0.3672,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 5,
+     "addr": "0x802449d",
+     "truth": "img_mgmt_set_next_boot_slot",
+     "rdist": 0.3726,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    }
+   ]
+  },
+  {
+   "function": "img_mgmt_upload_inspect",
+   "in_corpus": true,
+   "in_target": true,
+   "target_addr": "0x8023f28",
+   "top1_feature_match": true,
+   "in_top5": true,
+   "recognised": "img_mgmt_upload_inspect",
+   "recognised_correct": true,
+   "candidates": [
+    {
+     "rank": 1,
+     "addr": "0x8023f29",
+     "truth": "img_mgmt_upload_inspect",
+     "rdist": 0.0,
+     "dfg_iso": true,
+     "iso_mode": "wl"
+    },
+    {
+     "rank": 2,
+     "addr": "0x8024141",
+     "truth": "img_mgmt_state_encode_slot.isra.0",
+     "rdist": 0.1908,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 3,
+     "addr": "0x802449d",
+     "truth": "img_mgmt_set_next_boot_slot",
+     "rdist": 0.209,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 4,
+     "addr": "0x80254c5",
+     "truth": "mcumgr_serial_process_frag",
+     "rdist": 0.2588,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 5,
+     "addr": "0x8023e69",
+     "truth": "img_mgmt_erase_image_data",
+     "rdist": 0.2703,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    }
+   ]
+  },
+  {
+   "function": "img_mgmt_vercmp",
+   "in_corpus": true,
+   "in_target": true,
+   "target_addr": "0x8023cf8",
+   "top1_feature_match": true,
+   "in_top5": true,
+   "recognised": "img_mgmt_vercmp",
+   "recognised_correct": true,
+   "candidates": [
+    {
+     "rank": 1,
+     "addr": "0x8023cf9",
+     "truth": "img_mgmt_vercmp",
+     "rdist": 0.0,
+     "dfg_iso": true,
+     "iso_mode": "exact"
+    },
+    {
+     "rank": 2,
+     "addr": "0x802c14d",
+     "truth": "z_time_slice_size",
+     "rdist": 0.1013,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 3,
+     "addr": "0x8022829",
+     "truth": "z_check_thread_stack_fail",
+     "rdist": 0.1238,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 4,
+     "addr": "0x8028b1d",
+     "truth": "boot_read_flag",
+     "rdist": 0.133,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 5,
+     "addr": "0x8029335",
+     "truth": "zcbor_header_len",
+     "rdist": 0.1359,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    }
+   ]
+  },
+  {
+   "function": "img_mgmt_state_write",
+   "in_corpus": true,
+   "in_target": true,
+   "target_addr": "0x80245a4",
+   "top1_feature_match": true,
+   "in_top5": true,
+   "recognised": "img_mgmt_state_write",
+   "recognised_correct": true,
+   "candidates": [
+    {
+     "rank": 1,
+     "addr": "0x80245a5",
+     "truth": "img_mgmt_state_write",
+     "rdist": 0.0,
+     "dfg_iso": true,
+     "iso_mode": "exact"
+    },
+    {
+     "rank": 2,
+     "addr": "0x80284a1",
+     "truth": "uart_stm32_init",
+     "rdist": 0.2131,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 3,
+     "addr": "0x8024a8d",
+     "truth": "img_mgmt_erase",
+     "rdist": 0.2227,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 4,
+     "addr": "0x8023e69",
+     "truth": "img_mgmt_erase_image_data",
+     "rdist": 0.2524,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 5,
+     "addr": "0x80295ad",
+     "truth": "value_extract",
+     "rdist": 0.2646,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    }
+   ]
+  },
+  {
+   "function": "flash_img_check",
+   "in_corpus": true,
+   "in_target": true,
+   "target_addr": "0x8021c8c",
+   "top1_feature_match": true,
+   "in_top5": true,
+   "recognised": "flash_img_check",
+   "recognised_correct": true,
+   "candidates": [
+    {
+     "rank": 1,
+     "addr": "0x8021c8d",
+     "truth": "flash_img_check",
+     "rdist": 0.0,
+     "dfg_iso": true,
+     "iso_mode": "exact"
+    },
+    {
+     "rank": 2,
+     "addr": "0x80251d5",
+     "truth": "smp_alloc_rsp",
+     "rdist": 0.0763,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 3,
+     "addr": "0x80296f5",
+     "truth": "list_map_start_decode",
+     "rdist": 0.0877,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 4,
+     "addr": "0x8025049",
+     "truth": "os_mgmt_echo",
+     "rdist": 0.0985,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 5,
+     "addr": "0x80246ad",
+     "truth": "img_mgmt_ver_str",
+     "rdist": 0.0995,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    }
+   ]
+  },
+  {
+   "function": "flash_img_buffered_write",
+   "in_corpus": true,
+   "in_target": true,
+   "target_addr": "0x8021be0",
+   "top1_feature_match": true,
+   "in_top5": true,
+   "recognised": "flash_img_buffered_write",
+   "recognised_correct": true,
+   "candidates": [
+    {
+     "rank": 1,
+     "addr": "0x8021be1",
+     "truth": "flash_img_buffered_write",
+     "rdist": 0.0,
+     "dfg_iso": true,
+     "iso_mode": "exact"
+    },
+    {
+     "rank": 2,
+     "addr": "0x802526d",
+     "truth": "smp_transport_init",
+     "rdist": 0.0478,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 3,
+     "addr": "0x802c109",
+     "truth": "z_sched_wait",
+     "rdist": 0.0591,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 4,
+     "addr": "0x8029895",
+     "truth": "zcbor_tstr_decode",
+     "rdist": 0.0594,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 5,
+     "addr": "0x80297a9",
+     "truth": "zcbor_uint_decode",
+     "rdist": 0.0712,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    }
+   ]
+  },
+  {
+   "function": "running_security_counter",
+   "in_corpus": true,
+   "in_target": true,
+   "target_addr": "0x80207cc",
+   "top1_feature_match": true,
+   "in_top5": true,
+   "recognised": "running_security_counter",
+   "recognised_correct": true,
+   "candidates": [
+    {
+     "rank": 1,
+     "addr": "0x80207cd",
+     "truth": "running_security_counter",
+     "rdist": 0.0,
+     "dfg_iso": true,
+     "iso_mode": "exact"
+    },
+    {
+     "rank": 2,
+     "addr": "0x80259dd",
+     "truth": "retention_read",
+     "rdist": 0.0808,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 3,
+     "addr": "0x8023e69",
+     "truth": "img_mgmt_erase_image_data",
+     "rdist": 0.087,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 4,
+     "addr": "0x8021b21",
+     "truth": "stream_flash_init",
+     "rdist": 0.0949,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 5,
+     "addr": "0x8029d4d",
+     "truth": "str_encode",
+     "rdist": 0.1093,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    }
+   ]
+  },
+  {
+   "function": "upload_check",
+   "in_corpus": true,
+   "in_target": true,
+   "target_addr": "0x802086c",
+   "top1_feature_match": true,
+   "in_top5": true,
+   "recognised": "upload_check",
+   "recognised_correct": true,
+   "candidates": [
+    {
+     "rank": 1,
+     "addr": "0x802086d",
+     "truth": "upload_check",
+     "rdist": 0.0,
+     "dfg_iso": true,
+     "iso_mode": "wl"
+    },
+    {
+     "rank": 2,
+     "addr": "0x80254c5",
+     "truth": "mcumgr_serial_process_frag",
+     "rdist": 0.2296,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 3,
+     "addr": "0x8023e69",
+     "truth": "img_mgmt_erase_image_data",
+     "rdist": 0.273,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 4,
+     "addr": "0x8027275",
+     "truth": "flash_stm32_write",
+     "rdist": 0.286,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 5,
+     "addr": "0x80207cd",
+     "truth": "running_security_counter",
+     "rdist": 0.2869,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    }
+   ]
+  },
+  {
+   "function": "boot_set_next",
+   "in_corpus": true,
+   "in_target": true,
+   "target_addr": "0x8028f1c",
+   "top1_feature_match": true,
+   "in_top5": true,
+   "recognised": "boot_set_next",
+   "recognised_correct": true,
+   "candidates": [
+    {
+     "rank": 1,
+     "addr": "0x8028f1d",
+     "truth": "boot_set_next",
+     "rdist": 0.0,
+     "dfg_iso": true,
+     "iso_mode": "exact"
+    },
+    {
+     "rank": 2,
+     "addr": "0x8023d4d",
+     "truth": "img_mgmt_erase_slot",
+     "rdist": 0.187,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 3,
+     "addr": "0x8029d4d",
+     "truth": "str_encode",
+     "rdist": 0.1932,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 4,
+     "addr": "0x80259dd",
+     "truth": "retention_read",
+     "rdist": 0.197,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 5,
+     "addr": "0x80207cd",
+     "truth": "running_security_counter",
+     "rdist": 0.1995,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    }
+   ]
+  },
+  {
+   "function": "boot_write_img_confirmed",
+   "in_corpus": true,
+   "in_target": true,
+   "target_addr": "0x802585c",
+   "top1_feature_match": true,
+   "in_top5": true,
+   "recognised": "boot_write_img_confirmed",
+   "recognised_correct": true,
+   "candidates": [
+    {
+     "rank": 1,
+     "addr": "0x802585d",
+     "truth": "boot_write_img_confirmed",
+     "rdist": 0.0,
+     "dfg_iso": true,
+     "iso_mode": "exact"
+    },
+    {
+     "rank": 2,
+     "addr": "0x8028dc5",
+     "truth": "boot_read_swap_state_by_id",
+     "rdist": 0.047,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 3,
+     "addr": "0x80240f5",
+     "truth": "img_mgmt_erased_val",
+     "rdist": 0.0845,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 4,
+     "addr": "0x8026601",
+     "truth": "uart_console_init",
+     "rdist": 0.0912,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 5,
+     "addr": "0x802526d",
+     "truth": "smp_transport_init",
+     "rdist": 0.0918,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    }
+   ]
+  },
+  {
+   "function": "os_mgmt_reset",
+   "in_corpus": true,
+   "in_target": true,
+   "target_addr": "0x8024ff4",
+   "top1_feature_match": true,
+   "in_top5": true,
+   "recognised": "os_mgmt_reset",
+   "recognised_correct": true,
+   "candidates": [
+    {
+     "rank": 1,
+     "addr": "0x8024ff5",
+     "truth": "os_mgmt_reset",
+     "rdist": 0.0,
+     "dfg_iso": true,
+     "iso_mode": "exact"
+    },
+    {
+     "rank": 2,
+     "addr": "0x802c939",
+     "truth": "k_sys_work_q_init",
+     "rdist": 0.0208,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 3,
+     "addr": "0x8022fcd",
+     "truth": "picolibc_put",
+     "rdist": 0.025,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 4,
+     "addr": "0x8028105",
+     "truth": "uart_stm32_irq_config_func_0",
+     "rdist": 0.0411,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 5,
+     "addr": "0x80217f1",
+     "truth": "flash_area_align",
+     "rdist": 0.0426,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    }
+   ]
+  },
+  {
+   "function": "sys_reboot",
+   "in_corpus": true,
+   "in_target": true,
+   "target_addr": "0x80210a4",
+   "top1_feature_match": true,
+   "in_top5": true,
+   "recognised": "sys_reboot",
+   "recognised_correct": true,
+   "candidates": [
+    {
+     "rank": 1,
+     "addr": "0x80210a5",
+     "truth": "sys_reboot",
+     "rdist": 0.0,
+     "dfg_iso": true,
+     "iso_mode": "exact"
+    },
+    {
+     "rank": 2,
+     "addr": "0x80228a9",
+     "truth": "arch_switch_to_main_thread",
+     "rdist": 0.0946,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 3,
+     "addr": "0x802303d",
+     "truth": "abort",
+     "rdist": 0.1034,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 4,
+     "addr": "0x8021065",
+     "truth": "z_thread_entry",
+     "rdist": 0.1541,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    },
+    {
+     "rank": 5,
+     "addr": "0x802d329",
+     "truth": "printf",
+     "rdist": 0.173,
+     "dfg_iso": false,
+     "iso_mode": "size"
+    }
+   ]
+  }
+ ]
+}
