@@ -1,0 +1,40 @@
+/* Security build (boot_conf/secure_all.conf), MCUboot and application:
+ *  - STM32 TRNG on (disabled in the SoC dtsi): entropy for stack canaries and
+ *    for the FIH_PROFILE_HIGH random delays
+ *  - retained RAM for MCUboot -> application boot information (BOOT_SHARE_DATA,
+ * MEASURED_BOOT, bootloader info): the last 1 KB of SRAM, outside sram0 so
+ * that neither image uses it and MCUBOOT_CLEANUP_RAM does not clear it.
+ * Used by the MCUboot build and by the application build. */
+/ {
+	sram@2002fc00 {
+		compatible = "zephyr,memory-region", "mmio-sram";
+		reg = <0x2002fc00 DT_SIZE_K(1)>;
+		zephyr,memory-region = "RetainedMem";
+		status = "okay";
+
+		retainedmem {
+			compatible = "zephyr,retained-ram";
+			status = "okay";
+			#address-cells = <1>;
+			#size-cells = <1>;
+
+			boot_info0: boot_info@0 {
+				compatible = "zephyr,retention";
+				status = "okay";
+				reg = <0x0 0x300>;
+			};
+		};
+	};
+
+	chosen {
+		zephyr,bootloader-info = &boot_info0;
+	};
+};
+
+&sram0 {
+	reg = <0x20000000 DT_SIZE_K(191)>;
+};
+
+&rng {
+	status = "okay";
+};

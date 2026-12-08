@@ -1,0 +1,6 @@
+/* ChkUp compatibility PoC build for another board (nucleo_f429zi): its console UART */
+/ {
+	chosen {
+		zephyr,uart-mcumgr = &usart3;
+	};
+};

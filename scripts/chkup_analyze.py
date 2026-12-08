@@ -151,6 +151,8 @@ def parse_gimple(path):
                 f.locals.add(d.group(1))
             continue
         s = re.sub(r"\s*\[tail call\]$", "", s)
+        # FIH (fault injection hardening) keeps results in volatile variables: "x ={v} y"
+        s = s.replace(" ={v} ", " = ")
         dc = re.match(r"# DEBUG (\w+) => (-?\d+)$", s)
         if dc and dc.group(1) not in f.consts:  # first binding (clones drop the parameter itself)
             f.consts[dc.group(1)] = dc.group(2)
@@ -201,7 +203,7 @@ def ssa_names(text):
 def roots_read(text, f):
     r = {"&" + a for a in ADDR.findall(text) if a in f.locals}
     r |= {"*" + p for p in DEREF.findall(text)} | {"*" + p for p in ARROW.findall(text)}
-    r |= {v for v in f.locals if re.search(rf"(?<![\w.&]){re.escape(v)}(?![\w.(])", text)}
+    r |= {v for v in f.locals if re.search(rf"(?<![\w.&]){re.escape(v)}(?![\w(])(?!\.\d)", text)}
     return {x if not x.startswith("&") else x[1:] for x in r}
 
 

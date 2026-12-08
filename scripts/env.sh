@@ -4,7 +4,10 @@ WS="$(cd "$EXP/.." && pwd)"                 # west workspace (~/secureboot)
 BOARD=stm32f429i_disc1
 BUILD="$WS/build"
 # MCUboot source tree (bootloader + imgtool); override to use another worktree
-MCUBOOT="${MCUBOOT:-$WS/bootloader/mcuboot}"
+# (the ML-DSA work tree when present: branch mldsa / chkup-fullchain of the fork)
+if [ -z "${MCUBOOT:-}" ]; then
+	if [ -d "$WS/mcuboot-mldsa" ]; then MCUBOOT="$WS/mcuboot-mldsa"; else MCUBOOT="$WS/bootloader/mcuboot"; fi
+fi
 IMGTOOL="$MCUBOOT/scripts/imgtool.py"
 PART_OVERLAY="$EXP/boot_conf/$BOARD.overlay"
 

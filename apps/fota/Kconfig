@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: Apache-2.0
+
+menu "FOTA application"
+
+config APP_UPLOAD_PRECHECK
+	bool "Pre-check uploaded images in the update agent"
+	depends on MCUMGR_GRP_IMG_UPLOAD_CHECK_HOOK
+	help
+	  img_mgmt upload check hook: before slot1 is written, the agent checks
+	  the image header (magic, version strictly greater than the running
+	  image, load address = primary slot, size) and, once the protected
+	  TLV area has arrived, the security counter (not lower than the
+	  running image) and the vendor / class UUIDs. The data is not yet
+	  authenticated at this point; MCUboot verifies the signature after
+	  the reset and stays the authority.
+
+config APP_UUID_VID_NAME
+	string "Vendor name (uuid5 over NAMESPACE_DNS)"
+	depends on APP_UPLOAD_PRECHECK
+	default "mcuboot-mldsa-exp.local"
+
+config APP_UUID_CID_NAME
+	string "Image class name (uuid5 over the vendor UUID)"
+	depends on APP_UPLOAD_PRECHECK
+	default "$(BOARD)"
+
+config APP_CONFIRM_AFTER_SELF_TEST
+	bool "Confirm a test image only after a self test"
+	default y
+	help
+	  A newly swapped image runs in test mode; it marks itself confirmed
+	  (boot_write_img_confirmed) only after the self test passes,
+	  otherwise MCUboot reverts at the next reset.
+
+endmenu
+
+source "Kconfig.zephyr"

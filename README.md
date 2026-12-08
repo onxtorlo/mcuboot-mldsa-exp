@@ -157,3 +157,49 @@ $S/chkup.sh mldsa65 mcuboot-mldsa-exp/results/<date>_chkup --board --negative ba
 
 Variants are `boot_conf/chkup_<name>.conf`; `a+b` combines fragments. The board run needs the
 ST-Link attached to WSL (`usbipd attach --wsl --busid 1-4 --auto-attach` on Windows keeps it).
+
+## ChkUp over the full update chain (update agent + MCUboot)
+
+The board runs a FOTA application (`apps/fota`) that is the update agent: MCUmgr SMP over
+the console UART (USART1 / ST-Link VCP). An update is upload (img_mgmt writes slot1) ->
+image state "test" (slot1 trailer) -> reset -> MCUboot validates, decrypts, swaps -> the new
+image confirms itself after a self test (otherwise MCUboot reverts at the next reset).
+
+Board default build = every security option that is off by default, on:
+
+| where | fragment | options |
+|---|---|---|
+| MCUboot | `boot_conf/secure_all.conf` | UUID VID/CID, header load address check, encrypted images (+ encrypted key TLV in the swap trailer), FIH profile HIGH, RAM cleanup, measured boot + shared boot info (retention), stack canaries (all), HW stack protection |
+| MCUboot | `boot_conf/secure_hwdgp.conf` | HW downgrade prevention + counter-limited + lock (NV counter in the storage partition) |
+| both | `boot_conf/secure.overlay` | STM32 TRNG on, 1 KB retained RAM for MCUboot -> app data |
+| agent | `apps/fota/secure.conf` | upload pre-check hook (version / counter / UUID / load address / size), image hash check, status hooks, img_mgmt mutex, too-large check (bootloader info), no permanent confirm of slot1, no erase of a pending slot |
+
+Image encryption uses the key type of the signature: RSA-OAEP / ECIES-P256 / ECIES-X25519,
+and ML-KEM-768 (ML-DSA-44/65) or ML-KEM-1024 (ML-DSA-87) added in the MCUboot fork
+(`keys/enc_*.pem`, `# ENC=` / `# AES=` in `boot_conf/<sig>.conf`). The MCUboot changes are on
+the fork branch `chkup-fullchain` (work tree `~/secureboot/mcuboot-mldsa`); a Zephyr build fix
+is in `patches/zephyr_img_mgmt_blinfo.diff`; mlkem-native is pinned in `west.yml`.
+
+```bash
+S=mcuboot-mldsa-exp/scripts
+$S/build_boot.sh mldsa65 secure_all secure_hwdgp
+$S/build_fota.sh v2 secure && $S/build_fota.sh v3 secure
+$S/sign_fota.sh mldsa65 fota_v2_secure 2.0.0 5 build/v2.bin          # slot0 (never encrypted)
+$S/sign_fota.sh mldsa65 fota_v3_secure 3.0.0 6 build/v3.bin enc      # upgrade
+$S/flash.sh erase && $S/flash.sh boot mldsa65_secure_all_secure_hwdgp && $S/flash.sh slot0 build/v2.bin
+python $S/fota_update.py build/v3.bin --before-tag v2 --reboots 2    # SMP upload, test, reset, capture
+```
+
+ChkUp on the chain (steps 1-4 per variant, then the stripped-image recognition and report):
+
+| step | script | what |
+|---|---|---|
+| 1-3 | `chkup_chain.py` | UFG over agent + MCUboot (handler-table entry finder, function-pointer resolution, trailer / reset / jump edges), key calls -> conditions per stage, chain verdicts, P5-P8 |
+| 2 (binary) | `chkup_binrecog.py`, `chkup_chain_binrecog.sh` | stripped images: ChkUp features + relative distance, top 5, VEX DFG isomorphism; scored against symbols |
+| 4 | `chkup_chain_validate.py`, `fota_update.py` | PoCs through the agent (SMP) and around it (slot1 + trailer written directly) |
+| all | `chkup_chain.sh`, `chkup_chain_all.sh`, `chkup_chain_report.py` | variants (`full`, `stock`, `nodgp`, `swdgp`, `nouuid`, `noprecheck`, ... in `chkup_chain.sh`), report |
+
+```bash
+$S/chkup_chain.sh mldsa65 mcuboot-mldsa-exp/results/<date>_chkup_chain --board --negative full stock
+$S/chkup_chain_all.sh mcuboot-mldsa-exp/results/<date>_chkup_fullchain   # every configuration
+```

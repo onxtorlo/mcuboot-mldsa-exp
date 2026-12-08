@@ -18,6 +18,14 @@ manifest:
       revision: sign-replace
       path: bootloader/mcuboot
 
+    # ML-KEM (FIPS 203) for encrypted images with ML-DSA signatures (MCUboot fork,
+    # BOOT_ENCRYPT_MLKEM). Not a Zephyr module; MCUboot reads it from
+    # CONFIG_BOOT_MLKEM_NATIVE_DIR (default modules/crypto/mlkem-native).
+    - name: mlkem-native
+      url: https://github.com/pq-code-package/mlkem-native
+      revision: 88b71c279eb2823dea3dcdd0e955226243a3458c
+      path: modules/crypto/mlkem-native
+
     - name: zephyr
       remote: zephyrproject-rtos
       revision: v4.4.2

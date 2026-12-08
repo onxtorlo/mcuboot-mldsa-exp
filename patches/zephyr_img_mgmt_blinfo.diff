@@ -1,0 +1,24 @@
+diff --git a/subsys/mgmt/mcumgr/grp/img_mgmt/src/img_mgmt.c b/subsys/mgmt/mcumgr/grp/img_mgmt/src/img_mgmt.c
+index 410c5a2c..96a8466d 100644
+--- a/subsys/mgmt/mcumgr/grp/img_mgmt/src/img_mgmt.c
++++ b/subsys/mgmt/mcumgr/grp/img_mgmt/src/img_mgmt.c
+@@ -39,6 +39,9 @@
+ #if defined(CONFIG_MCUBOOT_BOOTLOADER_MODE_RAM_LOAD)
+ #include <bootutil/boot_status.h>
+ #include <zephyr/retention/blinfo.h>
++#elif defined(CONFIG_MCUMGR_GRP_IMG_TOO_LARGE_BOOTLOADER_INFO)
++/* img_mgmt_slot_max_size() reads BLINFO_MAX_APPLICATION_SIZE */
++#include <zephyr/retention/blinfo.h>
+ #endif
+ 
+ #if !defined(CONFIG_MCUBOOT_BOOTLOADER_MODE_RAM_LOAD)
+@@ -195,7 +198,8 @@ static bool img_mgmt_slot_max_size(size_t *area_sizes, zcbor_state_t *zse)
+ 
+ 	ARG_UNUSED(area_sizes);
+ 
+-	rc = blinfo_lookup(BLINFO_MAX_APPLICATION_SIZE, &max_app_size, sizeof(max_app_size));
++	rc = blinfo_lookup(BLINFO_MAX_APPLICATION_SIZE, (char *)&max_app_size,
++			   sizeof(max_app_size));
+ 
+ 	if (rc < 0) {
+ 		LOG_ERR("Failed to lookup max application size: %d", rc);

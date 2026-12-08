@@ -1,0 +1,7 @@
+/* Run from slot0; MCUmgr SMP shares the console UART (USART1 = ST-Link VCP) */
+/ {
+	chosen {
+		zephyr,code-partition = &slot0_partition;
+		zephyr,uart-mcumgr = &usart1;
+	};
+};
