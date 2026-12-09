@@ -1,0 +1,12 @@
+stage	property	key_function	proper	caller	line	reaches_condition	gate	first_condition
+agent	freshness	img_mgmt_vercmp	True	img_mgmt_upload_inspect	855	True	req->upgrade	img_mgmt_upload_inspect:855: if (_35 != -1)
+agent	integrity	flash_img_check	False	img_mgmt_upload	907	True		img_mgmt_upload:907: if (_28 == 0)
+agent	integrity	flash_img_check	False	img_mgmt_upload	985	True		img_mgmt_upload:1040: if (ok_62 != 0)
+boot	authenticity	tc_hmac_final	False	bootutil_hmac_sha256_finish	79	True		hkdf:310: if (rc_8 != 0)
+boot	authenticity	ED25519_verify	True	bootutil_verify_sig	142	True		bootutil_verify_sig:144: if (rc_77 == 0)
+boot	compatibility	boot_uuid_cid_match	True	bootutil_img_validate	572	True		bootutil_img_validate:260: if (fih_rc.4_5 != FIH_FAILURE.5_6)
+boot	freshness	boot_nv_security_counter_get	True	boot_save_shared_data	362	True		boot_save_shared_data:195: if (_87 != _90)
+boot	freshness	bootutil_get_img_security_cnt	True	boot_update_security_counter	260	True		boot_update_hw_rollback_protection:1636: if (rc_12 != 0)
+boot	freshness	boot_nv_security_counter_get	True	bootutil_img_validate	488	True		bootutil_img_validate:195: if (_278 != _287)
+boot	integrity	tc_sha256_final	True	bootutil_sha_finish	235	True		bootutil_find_key:76: if (_19 == 0)
+boot	integrity	tc_sha256_final	True	bootutil_sha_finish	235	True		bootutil_img_validate:240: if (valid_signature.1_2 != FIH_FAILURE.2_3)

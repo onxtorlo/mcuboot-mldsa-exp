@@ -1,0 +1,24 @@
+chkup_static_matrix.sh all mldsa44 rsa2048 ecdsa_p256 ed25519 (2026-12-09T11:18:59+09:00), JOBS=4
+== pairwise: agent analysis builds (36) 11:19:00
+== pairwise: MCUboot analysis builds (144) 11:22:47
+== pairwise: analysis 11:37:47
+== samples: agent analysis builds (7) 11:40:06
+== samples: MCUboot analysis builds (8) 11:40:44
+== samples: analysis 11:41:24
+done 2026-12-09T11:41:40+09:00
+chkup_static_matrix.sh all mldsa44 rsa2048 ecdsa_p256 ed25519 (2026-12-09T11:45:12+09:00), JOBS=4
+== pairwise: agent analysis builds (36) 11:45:13
+== pairwise: MCUboot analysis builds (144) 11:45:13
+== pairwise: analysis 11:45:13
+== samples: agent analysis builds (7) 11:47:30
+== samples: MCUboot analysis builds (8) 11:47:30
+== samples: analysis 11:47:30
+done 2026-12-09T11:47:46+09:00
+chkup_static_matrix.sh all mldsa44 rsa2048 ecdsa_p256 ed25519 (2026-12-09T11:49:06+09:00), JOBS=4
+== pairwise: agent analysis builds (36) 11:49:07
+== pairwise: MCUboot analysis builds (144) 11:49:07
+== pairwise: analysis 11:49:07
+== samples: agent analysis builds (7) 11:51:23
+== samples: MCUboot analysis builds (8) 11:51:23
+== samples: analysis 11:51:23
+done 2026-12-09T11:51:39+09:00

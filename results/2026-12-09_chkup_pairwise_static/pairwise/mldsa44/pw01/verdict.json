@@ -1,0 +1,876 @@
+{
+ "kconfig_boot": {
+  "BOOT_VALIDATE_SLOT0": "y",
+  "MCUBOOT_DOWNGRADE_PREVENTION": "n",
+  "MCUBOOT_DOWNGRADE_PREVENTION_SECURITY_COUNTER": "n",
+  "MCUBOOT_HW_DOWNGRADE_PREVENTION": "n",
+  "MCUBOOT_USE_TLV_ALLOW_LIST": "y",
+  "MCUBOOT_UUID_VID": "n",
+  "MCUBOOT_UUID_CID": "n",
+  "BOOT_ENCRYPT_IMAGE": "n",
+  "BOOT_UPGRADE_ONLY": "n",
+  "MCUBOOT_CHECK_HEADER_LOAD_ADDRESS": "y"
+ },
+ "kconfig_agent": {
+  "APP_UPLOAD_PRECHECK": "y",
+  "IMG_ENABLE_IMAGE_CHECK": "y",
+  "MCUMGR_GRP_IMG_ALLOW_CONFIRM_NON_ACTIVE_IMAGE_SECONDARY": "y",
+  "MCUMGR_GRP_IMG_ALLOW_ERASE_PENDING": "y"
+ },
+ "verdict": {
+  "authenticity": {
+   "verdict": "ok",
+   "agent": "missing",
+   "boot": "ok",
+   "agent_procedures": [],
+   "boot_procedures": [
+    "bootutil_verify_sig -> mcuboot_mldsa_verify"
+   ]
+  },
+  "integrity": {
+   "verdict": "ok",
+   "agent": "improper",
+   "boot": "ok",
+   "agent_procedures": [
+    "img_mgmt_upload -> flash_img_check"
+   ],
+   "boot_procedures": [
+    "bootutil_sha_finish -> tc_sha256_final"
+   ]
+  },
+  "freshness": {
+   "verdict": "improper (agent pre-check only: unauthenticated data before the reset; the bootloader does not check)",
+   "agent": "ok",
+   "boot": "missing",
+   "agent_procedures": [
+    "check_header -> vercmp",
+    "check_tlvs -> running_security_counter",
+    "img_mgmt_upload_inspect -> img_mgmt_vercmp [if req->upgrade]"
+   ],
+   "boot_procedures": []
+  },
+  "compatibility": {
+   "verdict": "improper (agent pre-check only: unauthenticated data before the reset; the bootloader does not check)",
+   "agent": "ok",
+   "boot": "missing",
+   "agent_procedures": [
+    "check_tlvs -> memcmp"
+   ],
+   "boot_procedures": []
+  },
+  "P5_unsigned_field_use": {
+   "verdict": "improper (unprotected TLVs not restricted: boot_save_boot_status)"
+  },
+  "P6_rollback_value_protection": {
+   "verdict": "n/a (no freshness check)",
+   "sources": [],
+   "strict_counter_compare": []
+  },
+  "P7_client_gated_check": {
+   "verdict": "ok (client-gated check present, an unconditional agent check covers the property)",
+   "checks": [
+    "img_mgmt_upload_inspect -> img_mgmt_vercmp [if req->upgrade]"
+   ]
+  },
+  "P8_agent_boot_consistency": {
+   "verdict": "improper (agent can confirm slot1 without a test boot (no revert); agent can erase a pending slot)",
+   "agent_mode": "SWAP_SCRATCH",
+   "boot_mode": "SWAP_SCRATCH"
+  }
+ },
+ "alerts": [
+  {
+   "property": "freshness",
+   "kind": "improper",
+   "detail": "improper (agent pre-check only: unauthenticated data before the reset; the bootloader does not check)"
+  },
+  {
+   "property": "compatibility",
+   "kind": "improper",
+   "detail": "improper (agent pre-check only: unauthenticated data before the reset; the bootloader does not check)"
+  },
+  {
+   "property": "P5",
+   "kind": "improper",
+   "detail": "improper (unprotected TLVs not restricted: boot_save_boot_status)"
+  },
+  {
+   "property": "P8",
+   "kind": "improper",
+   "detail": "improper (agent can confirm slot1 without a test boot (no revert); agent can erase a pending slot)"
+  }
+ ],
+ "agent_procedures": [
+  {
+   "property": "integrity",
+   "key_function": "flash_img_check",
+   "proper": false,
+   "caller": "img_mgmt_upload",
+   "line": 907,
+   "reaches_condition": true,
+   "first_condition": "img_mgmt_upload:907: if (_28 == 0)",
+   "gate": null,
+   "hops": [
+    {
+     "func": "img_mgmt_upload",
+     "depth": 0,
+     "via": "data",
+     "conds": [
+      "907: if (_28 == 0)",
+      "1014: if (rc_49 != 0)"
+     ],
+     "ret": false,
+     "out_params": []
+    }
+   ]
+  },
+  {
+   "property": "integrity",
+   "key_function": "flash_img_check",
+   "proper": false,
+   "caller": "img_mgmt_upload",
+   "line": 985,
+   "reaches_condition": true,
+   "first_condition": "img_mgmt_upload:1040: if (ok_62 != 0)",
+   "gate": null,
+   "hops": [
+    {
+     "func": "img_mgmt_upload",
+     "depth": 0,
+     "via": "data",
+     "conds": [
+      "1040: if (ok_62 != 0)"
+     ],
+     "ret": false,
+     "out_params": []
+    }
+   ]
+  },
+  {
+   "property": "freshness",
+   "key_function": "img_mgmt_vercmp",
+   "proper": true,
+   "caller": "img_mgmt_upload_inspect",
+   "line": 855,
+   "reaches_condition": true,
+   "first_condition": "img_mgmt_upload_inspect:855: if (_35 != -1)",
+   "gate": "req->upgrade",
+   "hops": [
+    {
+     "func": "img_mgmt_upload_inspect",
+     "depth": 0,
+     "via": "data",
+     "conds": [
+      "855: if (_35 != -1)"
+     ],
+     "ret": false,
+     "out_params": []
+    },
+    {
+     "func": "img_mgmt_upload",
+     "depth": 1,
+     "via": "ctrl",
+     "conds": [
+      "820: if (rc_141 != 0)",
+      "1014: if (rc_49 != 0)",
+      "1040: if (ok_62 != 0)"
+     ],
+     "ret": false,
+     "out_params": []
+    }
+   ]
+  },
+  {
+   "property": "freshness",
+   "key_function": "vercmp",
+   "proper": true,
+   "caller": "check_header",
+   "line": 168,
+   "reaches_condition": true,
+   "first_condition": "check_header:168: if (_6 != 1)",
+   "gate": null,
+   "hops": [
+    {
+     "func": "check_header",
+     "depth": 0,
+     "via": "data",
+     "conds": [
+      "168: if (_6 != 1)"
+     ],
+     "ret": false,
+     "out_params": []
+    },
+    {
+     "func": "upload_check",
+     "depth": 1,
+     "via": "ctrl",
+     "conds": [
+      "253: if (err_18 == 0)"
+     ],
+     "ret": false,
+     "out_params": [
+      2
+     ]
+    }
+   ]
+  },
+  {
+   "property": "freshness",
+   "key_function": "running_security_counter",
+   "proper": true,
+   "caller": "check_tlvs",
+   "line": 199,
+   "reaches_condition": true,
+   "first_condition": "check_tlvs:199: if (_3 > _15)",
+   "gate": null,
+   "hops": [
+    {
+     "func": "check_tlvs",
+     "depth": 0,
+     "via": "data",
+     "conds": [
+      "199: if (_3 > _15)"
+     ],
+     "ret": false,
+     "out_params": []
+    },
+    {
+     "func": "upload_check",
+     "depth": 1,
+     "via": "ctrl",
+     "conds": [
+      "261: if (err_22 != 0)"
+     ],
+     "ret": false,
+     "out_params": [
+      2
+     ]
+    }
+   ]
+  },
+  {
+   "property": "compatibility",
+   "key_function": "memcmp",
+   "proper": true,
+   "caller": "check_tlvs",
+   "line": 203,
+   "reaches_condition": true,
+   "first_condition": "check_tlvs:203: if (_6 != 0)",
+   "gate": null,
+   "hops": [
+    {
+     "func": "check_tlvs",
+     "depth": 0,
+     "via": "data",
+     "conds": [
+      "203: if (_6 != 0)"
+     ],
+     "ret": false,
+     "out_params": []
+    },
+    {
+     "func": "upload_check",
+     "depth": 1,
+     "via": "ctrl",
+     "conds": [
+      "261: if (err_22 != 0)"
+     ],
+     "ret": false,
+     "out_params": [
+      2
+     ]
+    }
+   ]
+  },
+  {
+   "property": "compatibility",
+   "key_function": "memcmp",
+   "proper": true,
+   "caller": "check_tlvs",
+   "line": 207,
+   "reaches_condition": true,
+   "first_condition": "check_tlvs:207: if (_9 != 0)",
+   "gate": null,
+   "hops": [
+    {
+     "func": "check_tlvs",
+     "depth": 0,
+     "via": "data",
+     "conds": [
+      "207: if (_9 != 0)"
+     ],
+     "ret": true,
+     "out_params": []
+    },
+    {
+     "func": "upload_check",
+     "depth": 1,
+     "via": "ret",
+     "conds": [
+      "261: if (err_22 != 0)"
+     ],
+     "ret": false,
+     "out_params": [
+      2
+     ]
+    }
+   ]
+  }
+ ],
+ "boot_procedures": [
+  {
+   "property": "integrity",
+   "key_function": "tc_sha256_final",
+   "proper": true,
+   "caller": "bootutil_sha_finish",
+   "line": 235,
+   "reaches_condition": true,
+   "first_condition": "bootutil_find_key:76: if (_19 == 0)",
+   "gate": null,
+   "hops": [
+    {
+     "func": "bootutil_sha_finish",
+     "depth": 0,
+     "via": "data",
+     "conds": [],
+     "ret": false,
+     "out_params": [
+      1
+     ]
+    },
+    {
+     "func": "bootutil_find_key",
+     "depth": 1,
+     "via": "out",
+     "conds": [
+      "76: if (_19 == 0)"
+     ],
+     "ret": false,
+     "out_params": []
+    },
+    {
+     "func": "bootutil_img_validate",
+     "depth": 2,
+     "via": "ctrl",
+     "conds": [
+      "240: if (valid_signature.1_2 != FIH_FAILURE.2_3)",
+      "260: if (fih_rc.4_5 != FIH_FAILURE.5_6)",
+      "361: if (fih_rc.565_14 != FIH_FAILURE.566_15)",
+      "382: if (fih_rc.683_23 != FIH_SUCCESS.684_24)",
+      "382: if (FIH_SUCCESS.685_25 != fih_rc.686_26)",
+      "384: if (fih_rc.688_28 != FIH_FAILURE.689_29)",
+      "428: if (key_id_205 < 0)",
+      "428: if (key_id_205 >= bootutil_key_cnt.917_208)",
+      "596: if (fih_rc.925_219 != valid_signature.926_220)",
+      "620: if (fih_rc.928_222 != FIH_FAILURE.929_223)"
+     ],
+     "ret": true,
+     "out_params": []
+    },
+    {
+     "func": "boot_check_image",
+     "depth": 3,
+     "via": "ret",
+     "conds": [
+      "165: if (fih_rc.6_2 != FIH_FAILURE.7_3)"
+     ],
+     "ret": true,
+     "out_params": []
+    },
+    {
+     "func": "boot_validate_slot",
+     "depth": 4,
+     "via": "ret",
+     "conds": [
+      "546: if (fih_rc.1109_8 != FIH_FAILURE.1110_9)",
+      "640: if (fih_rc.1370_22 == FIH_BOOT_HOOK_REGULAR.1371_23)",
+      "640: if (FIH_BOOT_HOOK_REGULAR.1372_30 == fih_rc.1373_31)",
+      "647: if (fih_rc.1375_41 != FIH_SUCCESS.1376_42)",
+      "647: if (FIH_SUCCESS.1377_49 != fih_rc.1378_50)"
+     ],
+     "ret": true,
+     "out_params": []
+    },
+    {
+     "func": "boot_validated_swap_type",
+     "depth": 5,
+     "via": "ret",
+     "conds": [
+      "732: if (fih_rc.1097_2 != FIH_FAILURE.1098_3)",
+      "740: if (fih_rc.1100_6 != FIH_SUCCESS.1101_7)",
+      "741: if (fih_rc.1104_10 == FIH_NO_BOOTABLE_IMAGE.1105_11)",
+      "740: if (FIH_SUCCESS.1102_8 != fih_rc.1103_9)",
+      "741: if (FIH_NO_BOOTABLE_IMAGE.1106_12 == fih_rc.1107_13)"
+     ],
+     "ret": false,
+     "out_params": []
+    },
+    {
+     "func": "boot_prepare_image_for_update",
+     "depth": 5,
+     "via": "ret",
+     "conds": [
+      "1446: if (fih_rc.557_2 != FIH_FAILURE.558_3)",
+      "1557: if (fih_rc.894_97 != FIH_SUCCESS.895_98)",
+      "1557: if (FIH_SUCCESS.896_99 != fih_rc.897_100)"
+     ],
+     "ret": false,
+     "out_params": []
+    },
+    {
+     "func": "context_boot_go",
+     "depth": 5,
+     "via": "ret",
+     "conds": [
+      "1721: if (fih_rc.179_2 != FIH_FAILURE.180_3)",
+      "1913: if (fih_rc.528_185 != FIH_FAILURE.529_186)",
+      "1928: if (fih_rc.531_189 != FIH_SUCCESS.532_190)",
+      "1928: if (FIH_SUCCESS.533_191 != fih_rc.534_192)",
+      "1928: if (fih_rc.535_193 == FIH_FAILURE.536_194)",
+      "1929: if (fih_rc.539_197 == FIH_NO_BOOTABLE_IMAGE.540_198)",
+      "1929: if (FIH_FAILURE.537_195 == fih_rc.538_196)",
+      "1930: if (FIH_NO_BOOTABLE_IMAGE.541_199 == fih_rc.542_200)",
+      "1931: if (fih_rc.544_202 != FIH_FAILURE.545_203)",
+      "1957: if (fih_rc.550_205 != FIH_FAILURE.551_206)"
+     ],
+     "ret": true,
+     "out_params": []
+    },
+    {
+     "func": "boot_prepare_image_for_update",
+     "depth": 6,
+     "via": "ctrl",
+     "conds": [],
+     "ret": false,
+     "out_params": [
+      0
+     ]
+    },
+    {
+     "func": "boot_go",
+     "depth": 6,
+     "via": "ret",
+     "conds": [
+      "2480: if (fih_rc.2033_2 != FIH_FAILURE.2034_3)"
+     ],
+     "ret": true,
+     "out_params": []
+    },
+    {
+     "func": "context_boot_go",
+     "depth": 7,
+     "via": "out",
+     "conds": [
+      "1834: if (_24 > 4)",
+      "1834: if (_24 > 1)",
+      "1834: if (_24 == 1)",
+      "1834: if (_24 == 5)",
+      "1855: if (rc_159 != 0)",
+      "1876: if (_25 == 255)",
+      "1902: if (_183 != 1)"
+     ],
+     "ret": false,
+     "out_params": [
+      0
+     ]
+    },
+    {
+     "func": "main",
+     "depth": 7,
+     "via": "ret",
+     "conds": [
+      "528: if (fih_rc.1_2 != FIH_FAILURE.2_3)",
+      "633: if (fih_rc.82_7 == FIH_BOOT_HOOK_REGULAR.83_8)",
+      "633: if (FIH_BOOT_HOOK_REGULAR.84_9 == fih_rc.85_10)",
+      "663: if (fih_rc.213_13 != FIH_SUCCESS.214_14)",
+      "663: if (FIH_SUCCESS.215_15 != fih_rc.216_16)"
+     ],
+     "ret": false,
+     "out_params": []
+    },
+    {
+     "func": "boot_go",
+     "depth": 8,
+     "via": "ctrl",
+     "conds": [
+      "2480: if (fih_rc.2033_2 != FIH_FAILURE.2034_3)"
+     ],
+     "ret": true,
+     "out_params": []
+    }
+   ]
+  },
+  {
+   "property": "integrity",
+   "key_function": "tc_sha256_final",
+   "proper": true,
+   "caller": "bootutil_sha_finish",
+   "line": 235,
+   "reaches_condition": true,
+   "first_condition": "bootutil_img_validate:240: if (valid_signature.1_2 != FIH_FAILURE.2_3)",
+   "gate": null,
+   "hops": [
+    {
+     "func": "bootutil_sha_finish",
+     "depth": 0,
+     "via": "data",
+     "conds": [],
+     "ret": false,
+     "out_params": [
+      1
+     ]
+    },
+    {
+     "func": "bootutil_img_hash",
+     "depth": 1,
+     "via": "out",
+     "conds": [],
+     "ret": false,
+     "out_params": [
+      5
+     ]
+    },
+    {
+     "func": "bootutil_img_validate",
+     "depth": 2,
+     "via": "out",
+     "conds": [
+      "240: if (valid_signature.1_2 != FIH_FAILURE.2_3)",
+      "260: if (fih_rc.4_5 != FIH_FAILURE.5_6)",
+      "361: if (fih_rc.565_14 != FIH_FAILURE.566_15)",
+      "382: if (fih_rc.683_23 != FIH_SUCCESS.684_24)",
+      "382: if (FIH_SUCCESS.685_25 != fih_rc.686_26)",
+      "384: if (fih_rc.688_28 != FIH_FAILURE.689_29)",
+      "596: if (fih_rc.925_219 != valid_signature.926_220)",
+      "620: if (fih_rc.928_222 != FIH_FAILURE.929_223)"
+     ],
+     "ret": true,
+     "out_params": [
+      7
+     ]
+    },
+    {
+     "func": "boot_check_image",
+     "depth": 3,
+     "via": "ret",
+     "conds": [
+      "165: if (fih_rc.6_2 != FIH_FAILURE.7_3)"
+     ],
+     "ret": true,
+     "out_params": []
+    },
+    {
+     "func": "boot_validate_slot",
+     "depth": 4,
+     "via": "ret",
+     "conds": [
+      "546: if (fih_rc.1109_8 != FIH_FAILURE.1110_9)",
+      "640: if (fih_rc.1370_22 == FIH_BOOT_HOOK_REGULAR.1371_23)",
+      "640: if (FIH_BOOT_HOOK_REGULAR.1372_30 == fih_rc.1373_31)",
+      "647: if (fih_rc.1375_41 != FIH_SUCCESS.1376_42)",
+      "647: if (FIH_SUCCESS.1377_49 != fih_rc.1378_50)"
+     ],
+     "ret": true,
+     "out_params": []
+    },
+    {
+     "func": "boot_validated_swap_type",
+     "depth": 5,
+     "via": "ret",
+     "conds": [
+      "732: if (fih_rc.1097_2 != FIH_FAILURE.1098_3)",
+      "740: if (fih_rc.1100_6 != FIH_SUCCESS.1101_7)",
+      "741: if (fih_rc.1104_10 == FIH_NO_BOOTABLE_IMAGE.1105_11)",
+      "740: if (FIH_SUCCESS.1102_8 != fih_rc.1103_9)",
+      "741: if (FIH_NO_BOOTABLE_IMAGE.1106_12 == fih_rc.1107_13)"
+     ],
+     "ret": false,
+     "out_params": []
+    },
+    {
+     "func": "boot_prepare_image_for_update",
+     "depth": 5,
+     "via": "ret",
+     "conds": [
+      "1446: if (fih_rc.557_2 != FIH_FAILURE.558_3)",
+      "1557: if (fih_rc.894_97 != FIH_SUCCESS.895_98)",
+      "1557: if (FIH_SUCCESS.896_99 != fih_rc.897_100)"
+     ],
+     "ret": false,
+     "out_params": []
+    },
+    {
+     "func": "context_boot_go",
+     "depth": 5,
+     "via": "ret",
+     "conds": [
+      "1721: if (fih_rc.179_2 != FIH_FAILURE.180_3)",
+      "1913: if (fih_rc.528_185 != FIH_FAILURE.529_186)",
+      "1928: if (fih_rc.531_189 != FIH_SUCCESS.532_190)",
+      "1928: if (FIH_SUCCESS.533_191 != fih_rc.534_192)",
+      "1928: if (fih_rc.535_193 == FIH_FAILURE.536_194)",
+      "1929: if (fih_rc.539_197 == FIH_NO_BOOTABLE_IMAGE.540_198)",
+      "1929: if (FIH_FAILURE.537_195 == fih_rc.538_196)",
+      "1930: if (FIH_NO_BOOTABLE_IMAGE.541_199 == fih_rc.542_200)",
+      "1931: if (fih_rc.544_202 != FIH_FAILURE.545_203)",
+      "1957: if (fih_rc.550_205 != FIH_FAILURE.551_206)"
+     ],
+     "ret": true,
+     "out_params": []
+    },
+    {
+     "func": "boot_prepare_image_for_update",
+     "depth": 6,
+     "via": "ctrl",
+     "conds": [],
+     "ret": false,
+     "out_params": [
+      0
+     ]
+    },
+    {
+     "func": "boot_go",
+     "depth": 6,
+     "via": "ret",
+     "conds": [
+      "2480: if (fih_rc.2033_2 != FIH_FAILURE.2034_3)"
+     ],
+     "ret": true,
+     "out_params": []
+    },
+    {
+     "func": "context_boot_go",
+     "depth": 7,
+     "via": "out",
+     "conds": [
+      "1834: if (_24 > 4)",
+      "1834: if (_24 > 1)",
+      "1834: if (_24 == 1)",
+      "1834: if (_24 == 5)",
+      "1855: if (rc_159 != 0)",
+      "1876: if (_25 == 255)",
+      "1902: if (_183 != 1)"
+     ],
+     "ret": false,
+     "out_params": [
+      0
+     ]
+    },
+    {
+     "func": "main",
+     "depth": 7,
+     "via": "ret",
+     "conds": [
+      "528: if (fih_rc.1_2 != FIH_FAILURE.2_3)",
+      "633: if (fih_rc.82_7 == FIH_BOOT_HOOK_REGULAR.83_8)",
+      "633: if (FIH_BOOT_HOOK_REGULAR.84_9 == fih_rc.85_10)",
+      "663: if (fih_rc.213_13 != FIH_SUCCESS.214_14)",
+      "663: if (FIH_SUCCESS.215_15 != fih_rc.216_16)"
+     ],
+     "ret": false,
+     "out_params": []
+    },
+    {
+     "func": "boot_go",
+     "depth": 8,
+     "via": "ctrl",
+     "conds": [
+      "2480: if (fih_rc.2033_2 != FIH_FAILURE.2034_3)"
+     ],
+     "ret": true,
+     "out_params": []
+    }
+   ]
+  },
+  {
+   "property": "authenticity",
+   "key_function": "mcuboot_mldsa_verify",
+   "proper": true,
+   "caller": "bootutil_verify_sig",
+   "line": 77,
+   "reaches_condition": true,
+   "first_condition": "bootutil_verify_sig:261: if (rc_47 != 0)",
+   "gate": null,
+   "hops": [
+    {
+     "func": "bootutil_verify_sig",
+     "depth": 0,
+     "via": "data",
+     "conds": [
+      "261: if (rc_47 != 0)"
+     ],
+     "ret": false,
+     "out_params": []
+    },
+    {
+     "func": "bootutil_img_validate",
+     "depth": 1,
+     "via": "ctrl",
+     "conds": [
+      "240: if (valid_signature.1_2 != FIH_FAILURE.2_3)",
+      "260: if (fih_rc.4_5 != FIH_FAILURE.5_6)",
+      "361: if (fih_rc.565_14 != FIH_FAILURE.566_15)",
+      "382: if (fih_rc.683_23 != FIH_SUCCESS.684_24)",
+      "382: if (FIH_SUCCESS.685_25 != fih_rc.686_26)",
+      "384: if (fih_rc.688_28 != FIH_FAILURE.689_29)",
+      "596: if (fih_rc.925_219 != valid_signature.926_220)",
+      "620: if (fih_rc.928_222 != FIH_FAILURE.929_223)"
+     ],
+     "ret": true,
+     "out_params": []
+    },
+    {
+     "func": "boot_check_image",
+     "depth": 2,
+     "via": "ret",
+     "conds": [
+      "165: if (fih_rc.6_2 != FIH_FAILURE.7_3)"
+     ],
+     "ret": true,
+     "out_params": []
+    },
+    {
+     "func": "boot_validate_slot",
+     "depth": 3,
+     "via": "ret",
+     "conds": [
+      "546: if (fih_rc.1109_8 != FIH_FAILURE.1110_9)",
+      "640: if (fih_rc.1370_22 == FIH_BOOT_HOOK_REGULAR.1371_23)",
+      "640: if (FIH_BOOT_HOOK_REGULAR.1372_30 == fih_rc.1373_31)",
+      "647: if (fih_rc.1375_41 != FIH_SUCCESS.1376_42)",
+      "647: if (FIH_SUCCESS.1377_49 != fih_rc.1378_50)"
+     ],
+     "ret": true,
+     "out_params": []
+    },
+    {
+     "func": "boot_validated_swap_type",
+     "depth": 4,
+     "via": "ret",
+     "conds": [
+      "732: if (fih_rc.1097_2 != FIH_FAILURE.1098_3)",
+      "740: if (fih_rc.1100_6 != FIH_SUCCESS.1101_7)",
+      "741: if (fih_rc.1104_10 == FIH_NO_BOOTABLE_IMAGE.1105_11)",
+      "740: if (FIH_SUCCESS.1102_8 != fih_rc.1103_9)",
+      "741: if (FIH_NO_BOOTABLE_IMAGE.1106_12 == fih_rc.1107_13)"
+     ],
+     "ret": false,
+     "out_params": []
+    },
+    {
+     "func": "boot_prepare_image_for_update",
+     "depth": 4,
+     "via": "ret",
+     "conds": [
+      "1446: if (fih_rc.557_2 != FIH_FAILURE.558_3)",
+      "1557: if (fih_rc.894_97 != FIH_SUCCESS.895_98)",
+      "1557: if (FIH_SUCCESS.896_99 != fih_rc.897_100)"
+     ],
+     "ret": false,
+     "out_params": []
+    },
+    {
+     "func": "context_boot_go",
+     "depth": 4,
+     "via": "ret",
+     "conds": [
+      "1721: if (fih_rc.179_2 != FIH_FAILURE.180_3)",
+      "1913: if (fih_rc.528_185 != FIH_FAILURE.529_186)",
+      "1928: if (fih_rc.531_189 != FIH_SUCCESS.532_190)",
+      "1928: if (FIH_SUCCESS.533_191 != fih_rc.534_192)",
+      "1928: if (fih_rc.535_193 == FIH_FAILURE.536_194)",
+      "1929: if (fih_rc.539_197 == FIH_NO_BOOTABLE_IMAGE.540_198)",
+      "1929: if (FIH_FAILURE.537_195 == fih_rc.538_196)",
+      "1930: if (FIH_NO_BOOTABLE_IMAGE.541_199 == fih_rc.542_200)",
+      "1931: if (fih_rc.544_202 != FIH_FAILURE.545_203)",
+      "1957: if (fih_rc.550_205 != FIH_FAILURE.551_206)"
+     ],
+     "ret": true,
+     "out_params": []
+    },
+    {
+     "func": "boot_prepare_image_for_update",
+     "depth": 5,
+     "via": "ctrl",
+     "conds": [],
+     "ret": false,
+     "out_params": [
+      0
+     ]
+    },
+    {
+     "func": "boot_go",
+     "depth": 5,
+     "via": "ret",
+     "conds": [
+      "2480: if (fih_rc.2033_2 != FIH_FAILURE.2034_3)"
+     ],
+     "ret": true,
+     "out_params": []
+    },
+    {
+     "func": "context_boot_go",
+     "depth": 6,
+     "via": "out",
+     "conds": [
+      "1834: if (_24 > 4)",
+      "1834: if (_24 > 1)",
+      "1834: if (_24 == 1)",
+      "1834: if (_24 == 5)",
+      "1855: if (rc_159 != 0)",
+      "1876: if (_25 == 255)",
+      "1902: if (_183 != 1)"
+     ],
+     "ret": false,
+     "out_params": [
+      0
+     ]
+    },
+    {
+     "func": "main",
+     "depth": 6,
+     "via": "ret",
+     "conds": [
+      "528: if (fih_rc.1_2 != FIH_FAILURE.2_3)",
+      "633: if (fih_rc.82_7 == FIH_BOOT_HOOK_REGULAR.83_8)",
+      "633: if (FIH_BOOT_HOOK_REGULAR.84_9 == fih_rc.85_10)",
+      "663: if (fih_rc.213_13 != FIH_SUCCESS.214_14)",
+      "663: if (FIH_SUCCESS.215_15 != fih_rc.216_16)"
+     ],
+     "ret": false,
+     "out_params": []
+    },
+    {
+     "func": "boot_go",
+     "depth": 7,
+     "via": "ctrl",
+     "conds": [
+      "2480: if (fih_rc.2033_2 != FIH_FAILURE.2034_3)"
+     ],
+     "ret": true,
+     "out_params": []
+    }
+   ]
+  }
+ ],
+ "tlv_reads": [
+  {
+   "func": "bootutil_img_validate",
+   "line": 313,
+   "type": "IMAGE_TLV_ANY",
+   "protected_only": false
+  },
+  {
+   "func": "boot_save_boot_status",
+   "line": 153,
+   "type": "IMAGE_TLV_ANY",
+   "protected_only": false
+  }
+ ],
+ "validated_slots": [
+  "0",
+  "1"
+ ],
+ "ufg_complete": true,
+ "self_confirm": true
+}

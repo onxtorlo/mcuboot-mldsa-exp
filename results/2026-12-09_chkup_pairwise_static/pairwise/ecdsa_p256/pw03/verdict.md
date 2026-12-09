@@ -1,0 +1,17 @@
+# ChkUp full-chain verdict — fota_v2_secure_pw03_callgraph + boot_ecdsa_p256_secure_all_chkup_pw03_callgraph
+
+| property | chain verdict | agent stage | boot stage | procedures |
+|---|---|---|---|---|
+| authenticity | ok | missing | ok | bootutil_ecdsa_verify -> uECC_verify; bootutil_hmac_sha256_finish -> tc_hmac_final |
+| integrity | ok | improper | ok | img_mgmt_upload -> flash_img_check; bootutil_sha_finish -> tc_sha256_final |
+| freshness | ok | ok | ok | check_header -> vercmp; check_tlvs -> running_security_counter; img_mgmt_upload_inspect -> img_mgmt_vercmp [if req->upgrade]; check_downgrade_prevention -> boot_compare_version |
+| compatibility | ok | ok | ok | check_tlvs -> memcmp; bootutil_img_validate -> boot_uuid_cid_match |
+| P5_unsigned_field_use | improper (unprotected TLVs not restricted: boot_save_boot_status, bootutil_img_validate) | - | - | - |
+| P6_rollback_value_protection | ok | - | - | image header ih_ver (signed) |
+| P7_client_gated_check | ok (client-gated check present, an unconditional agent check covers the property) | - | - | img_mgmt_upload_inspect -> img_mgmt_vercmp [if req->upgrade] |
+| P8_agent_boot_consistency | improper (update mode: agent SWAP_SCRATCH vs bootloader SWAP_USING_OFFSET) | - | - | - |
+
+## Alerts
+
+- P5: improper (unprotected TLVs not restricted: boot_save_boot_status, bootutil_img_validate)
+- P8: improper (update mode: agent SWAP_SCRATCH vs bootloader SWAP_USING_OFFSET)

@@ -1,0 +1,605 @@
+# UFG (update flow graph) — agent + MCUboot
+
+agent: /home/onxtorlo/secureboot/build/smpsvr_serial-console_callgraph
+boot: /home/onxtorlo/secureboot/build/boot_ecdsa_p256_sample_boot_mode_offset_callgraph
+
+## Entry finder
+
+| phase | entry | candidates (score) |
+|---|---|---|
+| upload | img_mgmt_upload | img_mgmt_upload(6), img_mgmt_erase(1), img_mgmt_register_group(1), img_mgmt_state_read(1), img_mgmt_state_write(1), img_mgmt_translate_error_code(1) |
+| mark | img_mgmt_state_write | img_mgmt_state_write(7), img_mgmt_state_read(2) |
+| reset | os_mgmt_reset | os_mgmt_reset(5), os_mgmt_reset_work_handler(5) |
+
+## Program edges
+
+| from | to | kind | via |
+|---|---|---|---|
+| agent:upload | slot1 | flash write | flash_img_buffered_write, stream_flash_buffered_write |
+| agent:mark | slot1 trailer | IPC (trailer magic, swap type) | boot_set_next, boot_write_image_ok, boot_write_magic, boot_write_swap_info |
+| agent:reset | boot:main | reset | sys_reboot |
+| boot:do_boot | agent:main | jump (new image) | do_boot |
+| agent:confirm | boot (next reset) | IPC (image_ok) | NOT FOUND |
+
+UFG complete: True
+new image confirms itself: False
+
+## agent:upload (entry img_mgmt_upload, 58 functions)
+
+```
+img_mgmt_upload
+  zcbor_map_decode_bulk
+    memcmp [no definition]
+  img_mgmt_upload_inspect
+    memcmp [no definition] (see above)
+    img_mgmt_get_unused_slot_area_id
+      img_mgmt_slot_in_use
+        img_mgmt_slot_to_image
+        img_mgmt_active_slot
+        img_mgmt_get_next_boot_slot
+          img_mgmt_active_slot (see above)
+          mcuboot_swap_type_multi
+            boot_swap_type_multi
+              boot_read_swap_state_by_id
+                flash_area_open [flash]
+                boot_read_swap_state
+                  boot_magic_off
+                    flash_area_get_size
+                  flash_area_read [flash]
+                  bootutil_buffer_is_erased
+                    flash_area_erased_val [flash]
+                  boot_magic_decode
+                    memcmp [no definition] (see above)
+                  boot_swap_info_off
+                    boot_copy_done_off
+                      boot_image_ok_off
+                        boot_magic_off (see above)
+                  flash_area_read [flash] (see above)
+                  bootutil_buffer_is_erased (see above)
+                  boot_read_copy_done
+                    boot_copy_done_off (see above)
+                    boot_read_flag
+                      flash_area_read [flash] (see above)
+                      bootutil_buffer_is_erased (see above)
+                      boot_flag_decode
+                  boot_read_image_ok
+                    boot_image_ok_off (see above)
+                    boot_read_flag (see above)
+                flash_area_close [flash]
+              __flash_area_ids_for_slot
+              boot_read_swap_state_by_id (see above)
+              __flash_area_ids_for_slot (see above)
+              boot_magic_compatible_check
+              boot_magic_compatible_check (see above)
+          img_mgmt_get_opposite_slot
+      img_mgmt_flash_area_id
+    flash_area_open [flash] (see above)
+    flash_area_close [flash] (see above)
+    flash_area_close [flash] (see above)
+    img_mgmt_my_version
+      img_mgmt_read_info
+        img_mgmt_erased_val
+          img_mgmt_flash_area_id (see above)
+          flash_area_open [flash] (see above)
+          flash_area_erased_val [flash] (see above)
+          flash_area_close [flash] (see above)
+        boot_get_image_start_offset
+          flash_area_open [flash] (see above)
+          mcuboot_swap_type_multi (see above)
+          flash_area_get_sectors [flash]
+          flash_area_close [flash] (see above)
+        img_mgmt_read
+          img_mgmt_flash_area_id (see above)
+          flash_area_open [flash] (see above)
+          flash_area_read [flash] (see above)
+          flash_area_close [flash] (see above)
+        img_mgmt_flash_area_id (see above)
+        memset [no definition]
+        boot_get_image_start_offset (see above)
+        img_mgmt_flash_area_id (see above)
+        img_mgmt_find_tlvs
+          img_mgmt_read (see above)
+        img_mgmt_find_tlvs (see above)
+        img_mgmt_read (see above)
+        img_mgmt_read (see above)
+    img_mgmt_vercmp
+    img_mgmt_flash_check_empty
+      flash_area_open [flash] (see above)
+      img_mgmt_flash_check_empty_inner
+        flash_area_erased_val [flash] (see above)
+        flash_area_read [flash] (see above)
+      flash_area_close [flash] (see above)
+  smp_add_cmd_err
+  img_mgmt_upload_good_rsp
+  img_mgmt_erase_image_data
+    flash_area_open [flash] (see above)
+    flash_area_get_device [flash]
+    boot_get_image_start_offset (see above)
+    flash_area_flatten [flash]
+    boot_get_trailer_status_offset
+    flash_area_flatten [flash] (see above)
+    flash_area_close [flash] (see above)
+  smp_add_cmd_err (see above)
+  img_mgmt_write_image_data
+    flash_img_init_id
+      flash_area_open [flash] (see above)
+      flash_area_get_device [flash] (see above)
+      flash_area_sectors [flash]
+      flash_area_close [flash] (see above)
+      flash_area_close [flash] (see above)
+      flash_check_erased
+        flash_area_erased_val [flash] (see above)
+        flash_area_read [flash] (see above)
+      flash_area_flatten [flash] (see above)
+      flash_area_close [flash] (see above)
+      stream_flash_init [flash]
+    flash_img_buffered_write [write]
+      stream_flash_buffered_write [flash] [write]
+      flash_area_close [flash] (see above)
+  smp_add_cmd_err (see above)
+  img_mgmt_upload_log
+    img_mgmt_read_info (see above)
+  img_mgmt_reset_upload
+  img_mgmt_upload_good_rsp (see above)
+```
+
+## agent:mark (entry img_mgmt_state_write, 55 functions)
+
+```
+img_mgmt_state_write
+  zcbor_map_decode_bulk
+    memcmp [no definition]
+  img_mgmt_take_lock
+  img_mgmt_active_image
+  img_mgmt_active_slot
+  smp_add_cmd_err
+  smp_add_cmd_err (see above)
+  img_mgmt_find_by_hash
+    img_mgmt_read_info
+      img_mgmt_erased_val
+        img_mgmt_flash_area_id
+        flash_area_open [flash]
+        flash_area_erased_val [flash]
+        flash_area_close [flash]
+      boot_get_image_start_offset
+        flash_area_open [flash] (see above)
+        mcuboot_swap_type_multi
+          boot_swap_type_multi
+            boot_read_swap_state_by_id
+              flash_area_open [flash] (see above)
+              boot_read_swap_state
+                boot_magic_off
+                  flash_area_get_size
+                flash_area_read [flash]
+                bootutil_buffer_is_erased
+                  flash_area_erased_val [flash] (see above)
+                boot_magic_decode
+                  memcmp [no definition] (see above)
+                boot_swap_info_off
+                  boot_copy_done_off
+                    boot_image_ok_off
+                      boot_magic_off (see above)
+                flash_area_read [flash] (see above)
+                bootutil_buffer_is_erased (see above)
+                boot_read_copy_done
+                  boot_copy_done_off (see above)
+                  boot_read_flag
+                    flash_area_read [flash] (see above)
+                    bootutil_buffer_is_erased (see above)
+                    boot_flag_decode
+                boot_read_image_ok
+                  boot_image_ok_off (see above)
+                  boot_read_flag (see above)
+              flash_area_close [flash] (see above)
+            __flash_area_ids_for_slot
+            boot_read_swap_state_by_id (see above)
+            __flash_area_ids_for_slot (see above)
+            boot_magic_compatible_check
+            boot_magic_compatible_check (see above)
+        flash_area_get_sectors [flash]
+        flash_area_close [flash] (see above)
+      img_mgmt_read
+        img_mgmt_flash_area_id (see above)
+        flash_area_open [flash] (see above)
+        flash_area_read [flash] (see above)
+        flash_area_close [flash] (see above)
+      img_mgmt_flash_area_id (see above)
+      memset [no definition]
+      boot_get_image_start_offset (see above)
+      img_mgmt_flash_area_id (see above)
+      img_mgmt_find_tlvs
+        img_mgmt_read (see above)
+      img_mgmt_find_tlvs (see above)
+      img_mgmt_read (see above)
+      img_mgmt_read (see above)
+    memcmp [no definition] (see above)
+  smp_add_cmd_err (see above)
+  img_mgmt_set_next_boot_slot
+    img_mgmt_slot_to_image
+    img_mgmt_active_slot (see above)
+    img_mgmt_get_next_boot_slot
+      img_mgmt_active_slot (see above)
+      mcuboot_swap_type_multi (see above)
+      img_mgmt_get_opposite_slot
+    img_mgmt_active_image (see above)
+    img_mgmt_set_next_boot_slot_common
+      img_mgmt_flash_area_id (see above)
+      flash_area_open [flash] (see above)
+      boot_set_next [trailer]
+        boot_read_swap_state (see above)
+        boot_write_image_ok [trailer]
+          boot_image_ok_off (see above)
+          boot_write_trailer_flag
+            boot_write_trailer
+              flash_area_align [flash]
+              flash_area_erased_val [flash] (see above)
+              memset [no definition] (see above)
+              flash_area_write [flash] [write]
+        boot_write_magic [trailer]
+          boot_magic_off (see above)
+          flash_area_erased_val [flash] (see above)
+          flash_area_write [flash] [write] (see above)
+        boot_write_image_ok [trailer] (see above)
+        boot_write_swap_info [trailer]
+          boot_swap_info_off (see above)
+          boot_write_trailer (see above)
+      flash_area_close [flash] (see above)
+  smp_add_cmd_err (see above)
+  img_mgmt_state_read
+    img_mgmt_take_lock (see above)
+    img_mgmt_get_next_boot_slot (see above)
+    img_mgmt_active_slot (see above)
+    img_mgmt_get_opposite_slot (see above)
+    img_mgmt_state_encode_slot
+      img_mgmt_read_info (see above)
+      img_mgmt_ver_str
+        snprintf [no definition]
+        snprintf [no definition] (see above)
+    img_mgmt_state_encode_slot (see above)
+    img_mgmt_state_encode_slot (see above)
+    img_mgmt_state_encode_slot (see above)
+    img_mgmt_release_lock
+  img_mgmt_release_lock (see above)
+  img_mgmt_release_lock (see above)
+```
+
+## agent:reset (entry os_mgmt_reset, 3 functions)
+
+```
+os_mgmt_reset
+  os_mgmt_reset_work_handler  <R1:k_work_schedule(&os_mgmt_reset_work)>
+    sys_reboot [reboot]
+```
+
+## boot (entry main, 135 functions)
+
+```
+main
+  mcuboot_watchdog_setup
+  mcuboot_watchdog_feed
+  os_heap_init
+  boot_go
+    boot_state_init
+    context_boot_go
+      boot_open_all_flash_areas
+        flash_area_id_from_multi_image_slot
+          __flash_area_ids_for_slot
+          __flash_area_ids_for_slot (see above)
+        flash_area_open [flash]
+      boot_read_sectors
+        boot_initialize_area
+          __flash_area_ids_for_slot (see above)
+          __flash_area_ids_for_slot (see above)
+          flash_area_get_sectors [flash]
+        __flash_area_ids_for_slot (see above)
+        boot_initialize_area (see above)
+        __flash_area_ids_for_slot (see above)
+        boot_write_sz
+          flash_area_align [flash]
+      boot_prepare_image_for_update
+        boot_read_image_headers
+          boot_img_hdr
+          boot_read_image_header
+            boot_swap_type_multi
+              boot_read_swap_state_by_id
+                flash_area_open [flash] (see above)
+                boot_read_swap_state
+                  boot_magic_off
+                    flash_area_get_size
+                  flash_area_read [flash]
+                  bootutil_buffer_is_erased
+                    flash_area_erased_val
+                  boot_magic_decode
+                    memcmp [no definition]
+                  boot_swap_info_off
+                    boot_copy_done_off
+                      boot_image_ok_off
+                        boot_magic_off (see above)
+                  flash_area_read [flash] (see above)
+                  bootutil_buffer_is_erased (see above)
+                  boot_read_copy_done
+                    boot_copy_done_off (see above)
+                    boot_read_flag
+                      flash_area_read [flash] (see above)
+                      bootutil_buffer_is_erased (see above)
+                      boot_flag_decode
+                  boot_read_image_ok
+                    boot_image_ok_off (see above)
+                    boot_read_flag (see above)
+                flash_area_close [flash]
+              __flash_area_ids_for_slot (see above)
+              boot_read_swap_state_by_id (see above)
+              __flash_area_ids_for_slot (see above)
+              boot_magic_compatible_check
+              boot_magic_compatible_check (see above)
+            boot_img_sector_size
+              flash_sector_get_size
+            boot_status_is_reset
+            boot_find_status
+              flash_area_read [flash] (see above)
+              boot_magic_off (see above)
+              flash_area_get_id
+              boot_magic_decode (see above)
+            boot_read_swap_size
+              boot_swap_size_off
+                boot_unprotected_tlv_sizes_off
+                  boot_swap_info_off (see above)
+              flash_area_read [flash] (see above)
+            find_last_idx
+              boot_img_sector_size (see above)
+            boot_img_sector_size (see above)
+            boot_swap_type_multi (see above)
+            boot_swap_type_multi (see above)
+            boot_img_sector_size (see above)
+            flash_area_read [flash] (see above)
+            boot_swap_type_multi (see above)
+            boot_img_sector_size (see above)
+            flash_area_read [flash] (see above)
+        boot_slots_compatible
+          boot_img_num_sectors
+          boot_img_num_sectors (see above)
+          boot_img_sector_size (see above)
+          boot_img_sector_size (see above)
+          swap_write_block_size_check
+          boot_img_sector_size (see above)
+        boot_status_reset
+        swap_read_status
+          swap_status_source
+            boot_read_swap_state (see above)
+            boot_read_swap_state (see above)
+          swap_read_status_bytes
+            boot_status_entries
+              flash_area_get_id (see above)
+              __flash_area_ids_for_slot (see above)
+              __flash_area_ids_for_slot (see above)
+            boot_status_off
+              flash_area_align [flash] (see above)
+              boot_trailer_sz
+                boot_status_sz
+                  boot_status_entry_sz
+              flash_area_get_size (see above)
+            flash_area_read [flash] (see above)
+            bootutil_buffer_is_erased (see above)
+          boot_swap_info_off (see above)
+          flash_area_read [flash] (see above)
+          bootutil_buffer_is_erased (see above)
+        boot_read_image_headers (see above)
+        boot_status_is_reset (see above)
+        boot_status_is_reset (see above)
+        boot_complete_partial_swap
+          boot_swap_image
+            boot_status_is_reset (see above)
+            boot_img_hdr (see above)
+            boot_read_image_size
+              boot_img_hdr (see above)
+              flash_area_read [flash] (see above)
+              flash_area_read [flash] (see above)
+              flash_area_close [flash] (see above)
+            boot_img_hdr (see above)
+            boot_read_image_size (see above)
+            boot_find_status (see above)
+            boot_read_swap_size (see above)
+            flash_area_close [flash] (see above)
+            swap_run
+              find_last_idx (see above)
+              boot_img_sector_size (see above)
+              boot_status_is_reset (see above)
+              boot_trailer_sz (see above)
+              boot_img_num_sectors (see above)
+              fixup_revert
+                boot_read_swap_state (see above)
+                swap_scramble_trailer_sectors
+                  boot_trailer_scramble_offset
+                    flash_area_align [flash] (see above)
+                    flash_area_align [flash] (see above)
+                    flash_area_get_sector
+                    flash_area_get_size (see above)
+                    boot_trailer_sz (see above)
+                    flash_sector_get_off
+                  boot_scramble_region
+                    boot_erase_region
+                      flash_area_get_size (see above)
+                      flash_area_get_sector (see above)
+                      flash_sector_get_off (see above)
+                      flash_area_get_sector (see above)
+                      flash_sector_get_off (see above)
+                      flash_area_get_sector (see above)
+                      flash_sector_get_off (see above)
+                      flash_sector_get_size (see above)
+                      flash_area_erase [flash]
+                      mcuboot_watchdog_feed (see above)
+                  flash_area_get_size (see above)
+                boot_write_copy_done
+                  boot_copy_done_off (see above)
+                  boot_write_trailer_flag
+                    boot_write_trailer
+                      flash_area_align [flash] (see above)
+                      flash_area_erased_val (see above)
+                      memset [no definition]
+                      flash_area_write [flash] [write]
+                swap_status_init
+                  boot_read_swap_state (see above)
+                  boot_write_swap_info [trailer]
+                    boot_swap_info_off (see above)
+                    boot_write_trailer (see above)
+                  boot_write_image_ok [trailer]
+                    boot_image_ok_off (see above)
+                    boot_write_trailer_flag (see above)
+                  boot_write_swap_size
+                    boot_swap_size_off (see above)
+                    boot_write_trailer (see above)
+                  boot_write_unprotected_tlv_sizes
+                    boot_unprotected_tlv_sizes_off (see above)
+                    boot_write_trailer (see above)
+                  boot_write_magic [trailer]
+                    boot_magic_off (see above)
+                    flash_area_erased_val (see above)
+                    flash_area_write [flash] [write] (see above)
+              swap_scramble_trailer_sectors (see above)
+              swap_status_init (see above)
+              swap_scramble_trailer_sectors (see above)
+              boot_read_unprotected_tlv_sizes
+                boot_unprotected_tlv_sizes_off (see above)
+                flash_area_read [flash] (see above)
+              boot_swap_type_multi (see above)
+              boot_swap_sectors_revert
+                boot_img_sector_off
+                  flash_sector_get_off (see above)
+                  flash_sector_get_off (see above)
+                boot_img_sector_off (see above)
+                boot_erase_region (see above)
+                boot_copy_region
+                  flash_area_read [flash] (see above)
+                  flash_area_write [flash] [write] (see above)
+                  mcuboot_watchdog_feed (see above)
+                boot_write_status
+                  boot_status_off (see above)
+                  boot_status_internal_off
+                  flash_area_align [flash] (see above)
+                  flash_area_erased_val (see above)
+                  memset [no definition] (see above)
+                  flash_area_write [flash] [write] (see above)
+                boot_erase_region (see above)
+                boot_copy_region (see above)
+                boot_write_status (see above)
+              boot_img_sector_off (see above)
+              boot_scramble_region (see above)
+              swap_scramble_trailer_sectors (see above)
+              boot_swap_sectors
+                boot_img_sector_off (see above)
+                boot_img_sector_off (see above)
+                boot_img_sector_off (see above)
+                boot_erase_region (see above)
+                boot_copy_region (see above)
+                boot_write_status (see above)
+                boot_erase_region (see above)
+                boot_copy_region (see above)
+                boot_write_status (see above)
+          swap_set_image_ok
+            flash_area_open [flash] (see above)
+            __flash_area_ids_for_slot (see above)
+            boot_read_swap_state (see above)
+            boot_write_image_ok [trailer] (see above)
+            flash_area_close [flash] (see above)
+          swap_set_copy_done
+            flash_area_open [flash] (see above)
+            __flash_area_ids_for_slot (see above)
+            boot_write_copy_done (see above)
+            flash_area_close [flash] (see above)
+        boot_read_image_headers (see above)
+        boot_validated_swap_type
+          boot_swap_type_multi (see above)
+          boot_validate_slot
+            boot_img_hdr (see above)
+            boot_check_header_erased
+              boot_img_hdr (see above)
+              bootutil_buffer_is_erased (see above)
+            swap_scramble_trailer_sectors (see above)
+            boot_status_is_reset (see above)
+            flash_area_read [flash] (see above)
+            boot_check_header_valid
+              boot_img_hdr (see above)
+              boot_u32_safe_add
+              boot_u32_safe_add (see above)
+              flash_area_get_size (see above)
+            boot_check_image
+              boot_img_hdr (see above)
+              bootutil_img_validate
+                bootutil_img_hash
+                  boot_get_state_secondary_offset
+                  bootutil_sha_init
+                    tc_sha256_init [crypto]
+                  bootutil_sha_update
+                    tc_sha256_update [crypto]
+                  flash_area_read [flash] (see above)
+                  bootutil_sha_update (see above)
+                  bootutil_sha_finish
+                    tc_sha256_final [crypto]
+                boot_get_state_secondary_offset (see above)
+                bootutil_tlv_iter_begin
+                  flash_area_read [flash] (see above)
+                  flash_area_read [flash] (see above)
+                bootutil_max_image_size
+                  app_max_size
+                    boot_trailer_sz (see above)
+                    boot_img_sector_size (see above)
+                    boot_img_num_sectors (see above)
+                    boot_img_num_sectors (see above)
+                bootutil_tlv_iter_next
+                  flash_area_read [flash] (see above)
+                bootutil_tlv_iter_is_prot
+                flash_area_read [flash] (see above)
+                boot_fih_memequal
+                  memcmp [no definition] (see above)
+                flash_area_read [flash] (see above)
+                bootutil_find_key
+                  bootutil_sha_init (see above)
+                  bootutil_sha_update (see above)
+                  bootutil_sha_finish (see above)
+                  memcmp [no definition] (see above)
+                flash_area_read [flash] (see above)
+                bootutil_verify_sig
+                  bootutil_ecdsa_parse_public_key
+                    bootutil_import_key
+                      mbedtls_asn1_get_tag [crypto]
+                      mbedtls_asn1_get_alg [crypto]
+                      memcmp [no definition] (see above)
+                      memcmp [no definition] (see above)
+                      mbedtls_asn1_get_bitstring_null [crypto]
+                  bootutil_ecdsa_verify
+                    bootutil_decode_sig
+                      mbedtls_asn1_get_tag [crypto] (see above)
+                      bootutil_read_bigint
+                        mbedtls_asn1_get_tag [crypto] (see above)
+                      bootutil_read_bigint (see above)
+                    uECC_secp256r1 [crypto]
+                    uECC_verify [crypto]
+            boot_scramble_slot
+              flash_area_get_size (see above)
+              boot_scramble_region (see above)
+        boot_validate_slot (see above)
+      boot_perform_update
+        boot_swap_image (see above)
+        swap_set_image_ok (see above)
+        swap_set_copy_done (see above)
+      swap_set_image_ok (see above)
+      boot_read_image_headers (see above)
+      boot_validate_slot (see above)
+      boot_add_shared_data
+      fill_rsp
+        flash_area_get_device_id
+        boot_img_slot_off
+          flash_area_get_off
+        boot_img_hdr (see above)
+      boot_close_all_flash_areas
+        flash_area_close [flash] (see above)
+    boot_state_clear
+  do_boot
+```
+
+## agent:confirm (entry main, 1 functions)
+
+```
+main
+```
+

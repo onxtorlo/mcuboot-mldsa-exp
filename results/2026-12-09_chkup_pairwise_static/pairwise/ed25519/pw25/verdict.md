@@ -1,0 +1,19 @@
+# ChkUp full-chain verdict — fota_v2_secure_pw25_callgraph + boot_ed25519_secure_all_chkup_pw25_callgraph
+
+| property | chain verdict | agent stage | boot stage | procedures |
+|---|---|---|---|---|
+| authenticity | ok | missing | ok | bootutil_verify_sig -> ED25519_verify |
+| integrity | ok | improper | ok | img_mgmt_upload -> flash_img_check; bootutil_sha_finish -> tc_sha256_final |
+| freshness | ok | client-gated | ok | img_mgmt_upload_inspect -> img_mgmt_vercmp [if req->upgrade]; check_downgrade_prevention -> bootutil_get_img_security_cnt |
+| compatibility | ok | missing | ok | bootutil_img_validate -> boot_uuid_vid_match |
+| P5_unsigned_field_use | improper (unprotected TLVs not restricted: bootutil_img_validate) | - | - | - |
+| P6_rollback_value_protection | improper (equal security counter accepted: older image with the same counter installs) | - | - | SEC_CNT TLV, protected area only |
+| P7_client_gated_check | improper (a check runs only when a request field asks for it) | - | - | img_mgmt_upload_inspect -> img_mgmt_vercmp [if req->upgrade] |
+| P8_agent_boot_consistency | improper (agent can confirm slot1 without a test boot (no revert)) | - | - | - |
+
+## Alerts
+
+- P5: improper (unprotected TLVs not restricted: bootutil_img_validate)
+- P6: improper (equal security counter accepted: older image with the same counter installs)
+- P7: improper (a check runs only when a request field asks for it)
+- P8: improper (agent can confirm slot1 without a test boot (no revert))
