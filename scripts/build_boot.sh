@@ -29,6 +29,13 @@ if [ "$(frag_val CONFIG_BOOT_ENCRYPT_IMAGE)" = y ]; then  # key + AES size from 
 	[ "$(conf_get "$CONF" AES)" = 256 ] && KEY_ARG+=(-DCONFIG_BOOT_ENCRYPT_ALG_AES_256=y)
 fi
 [ "$(frag_val CONFIG_ENTROPY_GENERATOR)" = y ] && OVERLAYS="$OVERLAYS;$EXP/boot_conf/secure.overlay"
+# swap-move / swap-offset need a different slot layout (boot_conf/layout_*.overlay)
+LAYOUT=${PART_LAYOUT:-}
+if [ -z "$LAYOUT" ]; then
+	if [ "$(frag_val CONFIG_BOOT_SWAP_USING_MOVE)" = y ]; then LAYOUT=move
+	elif [ "$(frag_val CONFIG_BOOT_SWAP_USING_OFFSET)" = y ]; then LAYOUT=offset; fi
+fi
+if [ -n "$LAYOUT" ] && [ "$LAYOUT" != default ]; then OVERLAYS="$OVERLAYS;$EXP/boot_conf/layout_$LAYOUT.overlay"; fi
 
 B="${BOARD_OVERRIDE:-$BOARD}"   # another board: ChkUp corpus builds (scripts/chkup_binrecog.py)
 if [ "$B" != "$BOARD" ]; then

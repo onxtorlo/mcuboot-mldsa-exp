@@ -52,7 +52,7 @@ ROLES = {
     "boot": [("crypto", "/ext/"), ("own", "/mcuboot-mldsa/boot/"), ("own", "/bootloader/mcuboot/boot/"),
              ("crypto", "/modules/crypto/"), ("crypto", "/tf-psa-crypto/"), ("crypto", "/mbedtls/"),
              ("flash", "/drivers/flash/"), ("flash", "/subsys/storage/flash_map/")],
-    "agent": [("own", "/apps/fota/"), ("own", "/subsys/mgmt/mcumgr/"), ("own", "/subsys/dfu/"),
+    "agent": [("own", "/apps/fota/"), ("own", "/samples/subsys/mgmt/mcumgr/"), ("own", "/subsys/mgmt/mcumgr/"), ("own", "/subsys/dfu/"),
               ("own", "/bootloader/mcuboot/boot/bootutil/"), ("own", "/subsys/retention/"),
               ("own", "/drivers/console/uart_mcumgr"), ("flash", "/subsys/storage/stream/"),
               ("flash", "/drivers/flash/"), ("flash", "/subsys/storage/flash_map/"),
@@ -61,7 +61,7 @@ ROLES = {
 }
 GIMPLE_ROOTS = {
     "boot": ["/mcuboot-mldsa/boot/", "/bootloader/mcuboot/boot/"],
-    "agent": ["/apps/fota/", "/subsys/mgmt/mcumgr/", "/subsys/dfu/", "/bootloader/mcuboot/boot/",
+    "agent": ["/apps/fota/", "/samples/subsys/mgmt/mcumgr/", "/subsys/mgmt/mcumgr/", "/subsys/dfu/", "/bootloader/mcuboot/boot/",
               "/subsys/retention/", "/drivers/console/"],
 }
 # terminators (ChkUp rebootWords / writeWords; MCU names)
@@ -303,7 +303,8 @@ def recover(agent, boot):
                   "via": has("boot", {"do_boot"})})
     edges.append({"from": "agent:confirm", "to": "boot (next reset)", "kind": "IPC (image_ok)",
                   "via": has("agent:confirm", TRAILER)})
-    complete = all(e["via"] for e in edges) and ipc
+    complete = all(e["via"] for e in edges[:4]) and ipc
+    phases["_self_confirm"] = bool(edges[4]["via"])
     return entries, phases, edges, complete, bool(up)
 
 
@@ -514,15 +515,19 @@ def kconfig(build):
 def mode_of(kc, agent):
     if agent:
         for k in ("SWAP_SCRATCH", "SWAP_USING_OFFSET", "SWAP_USING_MOVE", "SWAP_WITHOUT_SCRATCH",
-                  "OVERWRITE_ONLY", "DIRECT_XIP", "DIRECT_XIP_WITH_REVERT", "RAM_LOAD", "SINGLE_APP"):
+                  "OVERWRITE_ONLY", "DIRECT_XIP_WITH_REVERT", "DIRECT_XIP", "RAM_LOAD_WITH_REVERT",
+                  "RAM_LOAD", "SINGLE_APP"):
             if kc.get(f"MCUBOOT_BOOTLOADER_MODE_{k}") == "y":
                 return {"SWAP_WITHOUT_SCRATCH": "SWAP_USING_MOVE"}.get(k, k)
         return "?"
     if kc.get("BOOT_UPGRADE_ONLY") == "y":
         return "OVERWRITE_ONLY"
+    if kc.get("BOOT_DIRECT_XIP") == "y":
+        return "DIRECT_XIP_WITH_REVERT" if kc.get("BOOT_DIRECT_XIP_REVERT") == "y" else "DIRECT_XIP"
+    if kc.get("BOOT_RAM_LOAD") == "y":
+        return "RAM_LOAD_WITH_REVERT" if kc.get("BOOT_RAM_LOAD_REVERT") == "y" else "RAM_LOAD"
     for k, v in (("BOOT_SWAP_USING_SCRATCH", "SWAP_SCRATCH"), ("BOOT_SWAP_USING_OFFSET", "SWAP_USING_OFFSET"),
-                 ("BOOT_SWAP_USING_MOVE", "SWAP_USING_MOVE"), ("BOOT_DIRECT_XIP", "DIRECT_XIP"),
-                 ("BOOT_RAM_LOAD", "RAM_LOAD")):
+                 ("BOOT_SWAP_USING_MOVE", "SWAP_USING_MOVE")):
         if kc.get(k) == "y":
             return v
     return "?"
@@ -578,7 +583,26 @@ def boot_extras(boot_build, boot, boot_procs, on_path):
         p6 = "improper (equal security counter accepted: older image with the same counter installs)"
     else:
         p6 = "ok"
-    vs = sorted({next((x for x in d[2] if x.isdigit()), "?")
+    # boot_validate_slot(state, slot, bs, expected_swap_type): with all 4 arguments the slot is
+    # the 2nd (swap-offset keeps expected_swap_type, whose literal 0 is not a slot); clones that
+    # dropped parameters keep only the slot literal, if any
+    # read the slot by the callee's own parameter list: GCC clones (.constprop / .isra) drop
+    # parameters, and a constant-propagated slot then lives in the clone's "# DEBUG slot => N"
+    clones = {}
+    for f in boot.funcs.values():
+        if ca.canon(f.name) == "boot_validate_slot":
+            clones[f.name] = f
+            clones.setdefault(f.name.rsplit(".", 1)[0], f)  # call sites print foo.constprop
+
+    def slot_arg(callee, args):
+        f = clones.get(callee)
+        if f is None:
+            return args[1] if len(args) > 1 and args[1].isdigit() else "?"
+        if "slot" in f.params:
+            i = f.params.index("slot")
+            return args[i] if i < len(args) and args[i].isdigit() else "?"
+        return f.consts.get("slot", "?")
+    vs = sorted({slot_arg(d[1], d[2])
                  for f in boot.funcs.values() if ca.canon(f.name) in on_path
                  for line, kind, d in f.stmts if kind == "call" and ca.canon(d[1]) == "boot_validate_slot"})
     vs_const = next((f.consts["slot"] for f in boot.funcs.values() if ca.canon(f.name) == "boot_validate_slot"
@@ -591,12 +615,14 @@ def boot_extras(boot_build, boot, boot_procs, on_path):
 
 def chain_verdicts(agent_procs, boot_procs, extras, kc_a, kc_b):
     out = {}
+    fixed_slots = mode_of(kc_b, False) not in ("DIRECT_XIP", "DIRECT_XIP_WITH_REVERT", "RAM_LOAD",
+                                               "RAM_LOAD_WITH_REVERT")
     for prop in PROPERTIES:
         av, aproc = stage_verdict(agent_procs, prop)
         bv, bproc = stage_verdict(boot_procs, prop)
         if bv == "ok":
             v = "ok"
-            if prop in ("authenticity", "integrity") and "0" not in extras["validated_slots"]:
+            if prop in ("authenticity", "integrity") and fixed_slots and "0" not in extras["validated_slots"]:
                 v = "partial (upgrade only; primary slot not re-validated at boot)"
         elif av == "ok":
             v = "improper (agent pre-check only: unauthenticated data before the reset; " \
@@ -653,6 +679,7 @@ def main():
     agent, boot = Program("agent", a.agent_build), Program("boot", a.boot_build)
 
     entries, phases, ufg_edges, complete, _ = recover(agent, boot)
+    self_confirm = phases.pop("_self_confirm")
     on_agent = set().union(*[set(p["chains"]) for k, p in phases.items() if p["program"] == "agent"])
     on_upgrade = set().union(*[set(phases[k]["chains"]) for k in phases
                                if k in ("agent:upload", "agent:mark", "agent:reset")])
@@ -683,7 +710,7 @@ def main():
            for ph, e in entries.items()]
     md += ["", "## Program edges", "", "| from | to | kind | via |", "|---|---|---|---|"]
     md += [f"| {e['from']} | {e['to']} | {e['kind']} | {', '.join(e['via']) or 'NOT FOUND'} |" for e in ufg_edges]
-    md += ["", f"UFG complete: {complete}", ""]
+    md += ["", f"UFG complete: {complete}", f"new image confirms itself: {self_confirm}", ""]
     for k, p in phases.items():
         md += [f"## {k} (entry {p['entry']}, {len(p['chains'])} functions)", "", "```"] + p["tree"][:400] + ["```", ""]
     open(os.path.join(a.out, "ufg.md"), "w").write("\n".join(md) + "\n")
@@ -704,7 +731,8 @@ def main():
                "kconfig_agent": {k: kc_a.get(k, "n") for k in kc_keys_a},
                "verdict": verdict, "alerts": alerts, "agent_procedures": agent_procs, "boot_procedures": boot_procs,
                "tlv_reads": extras["tlv_reads"], "validated_slots": extras["validated_slots"],
-               "ufg_complete": complete}, open(os.path.join(a.out, "verdict.json"), "w"), indent=1)
+               "ufg_complete": complete, "self_confirm": self_confirm},
+              open(os.path.join(a.out, "verdict.json"), "w"), indent=1)
     lines = [f"# ChkUp full-chain verdict — {os.path.basename(a.agent_build)} + {os.path.basename(a.boot_build)}", "",
              "| property | chain verdict | agent stage | boot stage | procedures |", "|---|---|---|---|---|"]
     for k, v in verdict.items():

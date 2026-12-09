@@ -1,0 +1,7 @@
+/* Partition layout for MCUboot swap-using-offset (applied after stm32f429i_disc1.overlay):
+ * the secondary slot is one sector larger than the primary, no scratch area.
+ * slot1 = 0x120000 + 896 KB (bank 2 sectors 17-23, 128 KB each, to the end of flash). */
+/delete-node/ &scratch_partition;
+&slot1_partition {
+	reg = <0x00120000 0x000e0000>;
+};

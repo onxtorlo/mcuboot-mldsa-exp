@@ -39,6 +39,7 @@ manifest:
           - tf-psa-crypto
           - mldsa-native
           - picolibc
+          - littlefs   # Zephyr smp_svr fs scenarios (ChkUp sample set)
           - zcbor
 
   self:

@@ -1,0 +1,7 @@
+/* Partition layout for MCUboot swap-using-move (applied after stm32f429i_disc1.overlay):
+ * the primary slot is one sector larger than the secondary, no scratch area.
+ * slot0 takes the former scratch sector: 0x020000 + 896 KB (sectors 5-11, 128 KB each). */
+/delete-node/ &scratch_partition;
+&slot0_partition {
+	reg = <0x00020000 0x000e0000>;
+};

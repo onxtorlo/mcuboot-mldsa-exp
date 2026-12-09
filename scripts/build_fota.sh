@@ -23,6 +23,13 @@ done
 frag_val() { IFS=";" read -r -a _f <<<"$CONFS"; grep -h "^$1=" "${_f[@]}" 2>/dev/null | tail -1 | cut -d= -f2; }
 OVERLAYS="$PART_OVERLAY;$APP/app.overlay"
 [ "$(frag_val CONFIG_ENTROPY_GENERATOR)" = y ] && OVERLAYS="$OVERLAYS;$EXP/boot_conf/secure.overlay"
+# slot layout of the device = the bootloader's (env PART_LAYOUT); without it, from the agent mode
+LAYOUT=${PART_LAYOUT:-}
+if [ -z "$LAYOUT" ]; then
+	if [ "$(frag_val CONFIG_MCUBOOT_BOOTLOADER_MODE_SWAP_USING_MOVE)" = y ]; then LAYOUT=move
+	elif [ "$(frag_val CONFIG_MCUBOOT_BOOTLOADER_MODE_SWAP_USING_OFFSET)" = y ]; then LAYOUT=offset; fi
+fi
+if [ -n "$LAYOUT" ] && [ "$LAYOUT" != default ]; then OVERLAYS="$OVERLAYS;$EXP/boot_conf/layout_$LAYOUT.overlay"; fi
 
 B="${BOARD_OVERRIDE:-$BOARD}"
 EXTRA=()
